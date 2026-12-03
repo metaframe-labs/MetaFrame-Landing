@@ -15,8 +15,10 @@ const PRODS=[
   ['Mindbook Lite','Lightweight notes','#27e39a','Mindbook-Lite','mindbooklite','Fast, minimal, distraction-free notes.','https://play.google.com/store/apps/details?id=com.melihcandemir.mindbook.free','live'],
   ['Mindbook','Markdown cloud notes','#3d8bff','MindbookPro','mindbook','Markdown notes that follow you across devices.','https://play.google.com/store/apps/details?id=com.melihcandemir.mindbook','live'],
   ['RetroDeck OS','100-in-1 Retro Console & OS','#94B07C','RetroDeck','retrodeck','Authentic Nokia 3310 OS firmware, 100-in-1 60FPS retro arcade cartridges, 9-provider BYOK AI, live WAP browser and real-time piezo ringtone synthesizer.','https://github.com/neurodivergent-dev/retrodeck-arcade','live'],
-  ['CyberDeck OS','First Programmable Launcher','#00f0ff','CyberDeck','cyberdeck','The first mobile programmable launcher — live TSX/XML widget studio, autonomous coding agent, 60FPS WebGL hyper-shaders, terminal telemetry and procedural synth.','https://play.google.com/store/apps/details?id=com.metaframe.cyberdeck','live']
+  ['CyberDeck OS','First Programmable Launcher','#00f0ff','CyberDeck','cyberdeck','The first mobile programmable launcher — live TSX/XML widget studio, autonomous coding agent, 60FPS WebGL hyper-shaders, terminal telemetry and procedural synth.','https://play.google.com/store/apps/details?id=com.metaframe.cyberdeck','live'],
+  ['UPS Control','Power Monitor & AI Telemetry','#00E5FF','UPSControl','upscontrol','Real-time UPS battery, AC voltage and load monitor with outage alerts, event timeline and 9-provider BYOK AI diagnostics.','https://play.google.com/store/apps/details?id=com.metaframe.upscore','live']
 ].map((p,i)=>({name:p[0],tag:p[1],color:p[2],icon:p[3],slug:p[4],desc:p[5],url:p[6],status:p[7]||'live',i}));
+const cid=p=>`MF-${String(p.i+1).padStart(2,'0')}`;
 
 // one cartridge face, reused by the rack, the slot and the flight clone
 function body(p){
@@ -24,17 +26,17 @@ function body(p){
   // single long words (e.g. "Neurodivergence") can't wrap -> flag them for a smaller fit
   const lw=Math.max(...p.name.split(/\s+/).map(w=>w.length));
   const soon=p.status==='coming soon'?'<span class="csoon">SOON</span>':'';
-  d.innerHTML=`<img class="cico" src="icons/${p.icon}.png" alt="" loading="lazy"><span class="cid">MF-0${p.i+1}</span>${soon}<b class="cname${lw>11?' long':''}">${p.name}</b><span class="ctag">${p.tag}</span><i class="notch"></i>`;
+  d.innerHTML=`<img class="cico" src="icons/${p.icon}.png" alt="" loading="lazy"><span class="cid">${cid(p)}</span>${soon}<b class="cname${lw>11?' long':''}">${p.name}</b><span class="ctag">${p.tag}</span><i class="notch"></i>`;
   return d;
 }
-function infoObj(p){return{id:'MF-0'+(p.i+1),index:p.i,name:p.name,tag:p.tag,desc:p.desc,color:p.color,icon:'icons/'+p.icon+'.png',url:p.url,status:p.status}}
+function infoObj(p){return{id:cid(p),index:p.i,name:p.name,tag:p.tag,desc:p.desc,color:p.color,icon:'icons/'+p.icon+'.png',url:p.url,status:p.status}}
 
 const carts=PRODS.map(p=>{
   const b=document.createElement('button');
   b.type='button';b.className='cart reveal';
   b.style.setProperty('--c',p.color);b.style.setProperty('--d',(p.i*.07)+'s');
   b.dataset.cursor='insert';
-  b.setAttribute('aria-label',`insert cartridge MF-0${p.i+1}: ${p.name}`);
+  b.setAttribute('aria-label',`insert cartridge ${cid(p)}: ${p.name}`);
   b.append(body(p));
   b.onclick=()=>insert(p.i);
   rack.append(b);
@@ -95,7 +97,7 @@ function boot(p){
     crt.classList.remove('flick');void crt.offsetWidth;crt.classList.add('flick');
     crtinfo.classList.remove('show');crtidle.classList.remove('show');
     crtlog.textContent='';crtlog.classList.add('show');
-    const L=[`> scan ···· MF-0${p.i+1} detected`,`> ${p.slug} · checksum ok · signature ok`,`> mounting /apps/${p.slug}`,`> boot complete — ready`];
+    const L=[`> scan ···· ${cid(p)} detected`,`> ${p.slug} · checksum ok · signature ok`,`> mounting /apps/${p.slug}`,`> boot complete — ready`];
     if(reduce){crtlog.textContent=L.join('\n');return setTimeout(res,200)}
     let li=0;
     (function nl(){
@@ -119,7 +121,7 @@ function showInfo(p){
     ? `<span class="csoon-act">closed source · coming soon</span>`
     : `<a data-cursor="open" href="${p.url}" target="_blank" rel="noopener">google play &#8599;</a>`;
   crtinfo.innerHTML=`
-    <div class="ihead"><span class="icid">MF-0${p.i+1}</span><div><h3>${p.name}</h3><span class="itag">${p.tag}</span></div></div>
+    <div class="ihead"><span class="icid">${cid(p)}</span><div><h3>${p.name}</h3><span class="itag">${p.tag}</span></div></div>
     <p class="idesc">${p.desc}</p>
     <div class="ispec"><span>platform · android</span><span>${specMiddle}</span><span>status · ${p.status}</span></div>
     <div class="iacts">

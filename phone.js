@@ -82,7 +82,9 @@ const UI=[
   // 7 RetroDeck OS: Nokia 3310 LCD OS, 100-in-1 retro console, snake & ringtones
   (c,i,t)=>retrodeck(c,i,t),
   // 8 CyberDeck OS: cyberpunk HUD, live telemetry, oscilloscope, agent console
-  (c,i,t)=>cyberdeck(c,i,t)
+  (c,i,t)=>cyberdeck(c,i,t),
+  // 9 UPS Control: Neon Pulse power telemetry, AC sine wave, battery ring & AI diagnostics
+  (c,i,t)=>upscontrol(c,i,t)
 ];
 function retrodeck(c,i,t){
   const col='#94B07C',pixelOn='#172616',P=t%10;
@@ -176,6 +178,60 @@ function cyberdeck(c,i,t){
     c.fillStyle=idx===0?col:'rgba(255,255,255,0.06)';
     rrect(c,bx,856,80,58,12);c.fill();
     T(c,tag,bx+40,891,11,idx===0?'#000':'#ffffff','700','center','"JetBrains Mono",monospace');
+  });
+}
+function upscontrol(c,i,t){
+  const col=i.color,pur='#A855F7',v=(230.2+Math.sin(t*1.7)*1.4).toFixed(1),load=Math.round(33+Math.sin(t*.9)*3);
+  card(c,36,256,440,720,30,'#060913');
+  T(c,'// NEON PULSE · TELEMETRY',60,296,15,col,'700','left','"JetBrains Mono",monospace');
+  c.fillStyle='#10B981';c.beginPath();c.arc(432,291,6+Math.sin(t*4)*1.5,0,6.283);c.fill();
+  T(c,'ONLINE',416,296,12,'#10B981','700','right','"JetBrains Mono",monospace');
+
+  // Battery reserve gauge
+  card(c,56,316,400,206,20,'#0D1326');
+  const cx=156,cy=419,r=68,pct=.94;
+  c.lineWidth=13;c.strokeStyle='rgba(255,255,255,0.08)';c.beginPath();c.arc(cx,cy,r,0,6.283);c.stroke();
+  const rg=c.createLinearGradient(cx-r,cy,cx+r,cy);rg.addColorStop(0,col);rg.addColorStop(1,pur);
+  c.strokeStyle=rg;c.lineCap='round';c.beginPath();c.arc(cx,cy,r,-1.571,-1.571+6.283*pct);c.stroke();
+  T(c,'94%',cx,cy+10,32,'#fff','700','center');
+  T(c,'RESERVE',cx,cy+34,11,'#8a90a4','600','center','"JetBrains Mono",monospace');
+  T(c,'RUNTIME EST.',252,374,12,'#8a90a4','600','left','"JetBrains Mono",monospace');
+  T(c,'48 min',252,414,34,'#fff','700','left');
+  T(c,'27.4V DC · 28°C',252,448,14,col,'600','left','"JetBrains Mono",monospace');
+  T(c,'HID + LAN LINKED',252,478,12,pur,'700','left','"JetBrains Mono",monospace');
+
+  // Input Voltage & Output Load
+  card(c,56,538,192,108,18,'#0D1326');
+  T(c,'AC INPUT',74,568,12,'#8a90a4','600','left','"JetBrains Mono",monospace');
+  T(c,v+'V',74,608,30,col,'700','left');
+  T(c,'50.0 Hz SINE',74,630,11,'#6f7790','500','left','"JetBrains Mono",monospace');
+
+  card(c,264,538,192,108,18,'#0D1326');
+  T(c,'UPS LOAD',282,568,12,'#8a90a4','600','left','"JetBrains Mono",monospace');
+  T(c,load+'%',282,608,30,'#fff','700','left');
+  T(c,'204W / 600W',282,630,11,pur,'600','left','"JetBrains Mono",monospace');
+
+  // Live AC Sine Oscilloscope
+  card(c,56,662,400,110,18,'#090D1A');
+  c.strokeStyle=col;c.lineWidth=3;c.beginPath();
+  for(let k=0;k<=44;k++){
+    const x=72+k*8.3,y=717+Math.sin(k*.42-t*5)*24;
+    k===0?c.moveTo(x,y):c.lineTo(x,y);
+  }
+  c.stroke();
+  T(c,'CLEAN GRID WAVEFORM · 0 OUTAGES',74,758,11,'#8a90a4','600','left','"JetBrains Mono",monospace');
+
+  // AI Diagnostics strip
+  card(c,56,788,400,82,18,'rgba(168,85,247,0.12)');
+  T(c,'AI TELEMETRY DOCTOR · BYOK',74,818,12,pur,'700','left','"JetBrains Mono",monospace');
+  T(c,'> '+typed('Battery health optimal · nominal',t%8,16),74,848,13.5,'#fff','500','left','"JetBrains Mono",monospace');
+
+  // Mode tabs
+  ['LIVE','LOG','AI','ALERTS'].forEach((tag,idx)=>{
+    const bx=56+idx*103;
+    c.fillStyle=idx===0?col:'rgba(255,255,255,0.06)';
+    rrect(c,bx,888,91,56,12);c.fill();
+    T(c,tag,bx+45.5,921,12,idx===0?'#000':'#fff','700','center','"JetBrains Mono",monospace');
   });
 }
 function note(c,i,t,md){

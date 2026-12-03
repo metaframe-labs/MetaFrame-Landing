@@ -22,16 +22,16 @@ Built as a **zero-build static site** in **HTML5, CSS3, and Vanilla JavaScript**
 | Section | Module | What Actually Runs in the Browser |
 | --- | --- | --- |
 | **Hero & FX** | **WebGL Particle Universe & Synth** | Boot terminal overlay (`sessionStorage`-cached) + split-letter glitch hero, scrolling **3,500–7,000 WebGL particle morph** across 6 shapes (`"M"` glyph → Fibonacci sphere → Meta Box cube → torus knot → wave plane → spiral galaxy) + **2,200-star field**, multi-pass GLSL bloom/chromatic-aberration/lens-warp post-processing, Canvas 2D fallback, Lenis smooth scroll, Konami / footer `◆` emerald theme toggle (`↑↑↓↓←→←→ba`), and a **104 BPM procedural Web Audio synth** (`SOUND ON / OFF`). |
-| **01** | **The Lab is Alive** | Animated studio counters (`7` products live on Google Play, `100%` privacy-prioritizing by design, `1` mission) backed directly by static HTML values with `prefers-reduced-motion` support. |
+| **01** | **The Lab is Alive** | Animated studio counters (`9` products live on Google Play, `100%` privacy-prioritizing by design, `1` mission) backed directly by static HTML values with `prefers-reduced-motion` support. |
 | **02** | **Idea → App, Live** (`metabox://prompt`) | Custom **Three.js shader vortex (`4,500` mobile / `9,000` desktop particles)** simulating the **Meta Box** pipeline (`parse` → `wire` → `compose` → `ship`). Loops 4 preset demos (`currency converter`, `pomodoro focus timer`, `tiny puzzle game`, `dev news stream`) or morphs any custom user prompt into particles and renders a simulated mobile UI preview. |
-| **03** | **The Cartridges & 3D Phone** (`metaframe · deck-01`) | Tactile **9-cartridge** spring-tilt rack (`MF-01` – `MF-09`, `9 carts · sn-2026`) that flies cartridges into a console slot, runs a CRT boot log, and opens an interactive drag-to-rotate **Three.js 3D phone modal** (`phone.js`) with a live `512×1088` screen UI unique to every app. |
+| **03** | **The Cartridges & 3D Phone** (`metaframe · deck-01`) | Tactile **10-cartridge** spring-tilt rack (`MF-01` – `MF-10`, `10 carts · sn-2026`) that flies cartridges into a console slot, runs a CRT boot log, and opens an interactive drag-to-rotate **Three.js 3D phone modal** (`phone.js`) with a live `512×1088` screen UI unique to every app. |
 | **04** | **Open Source Simulations** | Three interactive browser visualizers for MetaFrame Labs' open-source developer tooling: **`repo-intelligence-layer`**, **`i18next-local-inference`**, and **`autonomousengineeringsystem`**. |
 | **05** | **Operating Principles** | Core studio principles: intelligence at the edge, shipping real products, neurodivergent-inclusive design, and lightweight global scale. |
 | **06** | **Open a Channel** | Direct contact (`metaframe.labs@proton.me`), Google Play publisher reference, and footer theme toggle (`◆`). |
 
 ---
 
-## Cartridge Catalog (`Section 03` · `MF-01` – `MF-09`)
+## Cartridge Catalog (`Section 03` · `MF-01` – `MF-10`)
 
 Each cartridge on the rack boots inside the CRT unit (`cards.js`), includes semantic HTML + **Schema.org JSON-LD** catalog metadata for crawlers/AI search (`index.html`), and renders its own animated app UI inside the 3D device viewer (`phone.js`):
 
@@ -46,6 +46,7 @@ Each cartridge on the rack boots inside the CRT unit (`cards.js`), includes sema
 | **MF-07** | **Mindbook** | Markdown cloud notes | [Google Play](https://play.google.com/store/apps/details?id=com.melihcandemir.mindbook) (`live`) | Typed Markdown note with code block & cloud sync indicator |
 | **MF-08** | **RetroDeck OS** | 100-in-1 Retro Console & OS | [GitHub](https://github.com/neurodivergent-dev/retrodeck-arcade) (`live`) | Nokia 3310 monochrome LCD (`SNAKE DX`, signal/battery, 9-provider AI, WAP 1.1, synth specs) |
 | **MF-09** | **CyberDeck OS** | First Programmable Launcher | [Google Play](https://play.google.com/store/apps/details?id=com.metaframe.cyberdeck) (`live`) | Live `neofetch` terminal, RAM ring, `60.0 FPS` shader status, oscilloscope & agent log |
+| **MF-10** | **UPS Control** | Power Monitor & AI Telemetry | [Google Play](https://play.google.com/store/apps/details?id=com.metaframe.upscore) (`live`) | Neon Pulse battery gauge, AC voltage/load telemetry, sine oscilloscope & BYOK AI diagnostics |
 
 ---
 
@@ -70,7 +71,7 @@ MetaFrame-Landing/
 ├── fx.js               # Lenis scroll, magnetic UI, 3,500–7,000-particle 3D WebGL field
 ├── wow.js              # Starfield, GLSL bloom/CA/grain post-processing, Web Audio synth, cursor labels
 ├── forge.js            # Section 02 "Idea -> App" 4,500–9,000-particle shader simulation
-├── cards.js            # Section 03 9-cartridge rack physics, flight animation & CRT boot terminal
+├── cards.js            # Section 03 10-cartridge rack physics, flight animation & CRT boot terminal
 ├── phone.js            # Interactive Three.js 3D phone showcase with per-app procedural screen UIs
 ├── icons-data.js       # Pre-encoded window.__ICONS data URIs for CORS-free/file:// WebGL textures
 ├── intel.js            # Section 04 Repo Intelligence Layer parallax graph simulation
