@@ -477,7 +477,7 @@ function show(i){
     play.removeAttribute('href');
     play.classList.add('soon');
   }else{
-    play.textContent='GOOGLE PLAY ↗';
+    play.textContent=i.url.includes('github.com')?'GITHUB ↗':'GOOGLE PLAY ↗';
     play.href=i.url;
     play.classList.remove('soon');
   }
