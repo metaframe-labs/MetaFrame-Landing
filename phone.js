@@ -84,7 +84,9 @@ const UI=[
   // 8 CyberDeck OS: cyberpunk HUD, live telemetry, oscilloscope, agent console
   (c,i,t)=>cyberdeck(c,i,t),
   // 9 UPS Control: Neon Pulse power telemetry, AC sine wave, battery ring & AI diagnostics
-  (c,i,t)=>upscontrol(c,i,t)
+  (c,i,t)=>upscontrol(c,i,t),
+  // 10 Black Box: Teenage Engineering offline notification archive
+  (c,i,t)=>blackbox(c,i,t)
 ];
 function retrodeck(c,i,t){
   const col='#94B07C',pixelOn='#172616',P=t%10;
@@ -233,6 +235,76 @@ function upscontrol(c,i,t){
     rrect(c,bx,888,91,56,12);c.fill();
     T(c,tag,bx+45.5,921,12,idx===0?'#000':'#fff','700','center','"JetBrains Mono",monospace');
   });
+}
+function blackbox(c,i,t){
+  const or='#FF5500',oled='#141414',line='#2A2A2A',dim='#8A8A85',txt='#E8E8E4';
+  // Warm matte off-white hardware casing
+  card(c,36,256,440,720,30,'#F2F2F0');
+
+  // Top OLED StatusStrip with spinning tape reel + REC LED + MEM
+  card(c,52,274,408,92,14,oled);
+  c.save();c.translate(88,320);c.rotate(t*1.6);
+  c.strokeStyle='#D9D9D5';c.lineWidth=3.5;c.beginPath();c.arc(0,0,22,0,6.283);c.stroke();
+  for(let k=0;k<3;k++){const a=k*2.094;c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(a)*20,Math.sin(a)*20);c.stroke()}
+  c.fillStyle=or;c.beginPath();c.arc(10,-6,4.5,0,6.283);c.fill();
+  c.fillStyle=oled;c.beginPath();c.arc(0,0,7,0,6.283);c.fill();
+  c.restore();
+
+  c.fillStyle=or;c.globalAlpha=.55+.45*Math.sin(t*5);c.beginPath();c.arc(128,303,5,0,6.283);c.fill();c.globalAlpha=1;
+  T(c,'REC // ACTIVE',142,308,13,or,'800','left','"JetBrains Mono",monospace');
+  T(c,'ZERO INTERNET · OFFLINE',142,334,11,dim,'600','left','"JetBrains Mono",monospace');
+  const pkt=214+Math.floor(t*.6),kb=(142.4+((t*1.4)%36)).toFixed(1);
+  T(c,pkt+' PKT',442,308,13,txt,'700','right','"JetBrains Mono",monospace');
+  T(c,kb+' KB',442,334,11,dim,'600','right','"JetBrains Mono",monospace');
+
+  // Filter keys row
+  [['ALL',82,true],['AUTO-CLEARED',136,false],['MSG',70,false],['+9 APPS',88,false]].reduce((x,[lbl,w,act])=>{
+    c.fillStyle='#C9C9C4';rrect(c,x,383,w,36,8);c.fill();
+    c.fillStyle='#F2F2F0';rrect(c,x,380+(act?2:0),w,33,8);c.fill();
+    c.strokeStyle='#D9D9D5';c.lineWidth=1.5;c.stroke();
+    c.fillStyle=act?or:'#8A8A85';c.beginPath();c.arc(x+12,396+(act?2:0),3.5,0,6.283);c.fill();
+    T(c,lbl,x+22,400+(act?2:0),10.5,act?or:'#1A1A1A','700','left','"JetBrains Mono",monospace');
+    return x+w+8;
+  },52);
+
+  // Search box
+  c.fillStyle=oled;rrect(c,52,428,408,42,10);c.fill();
+  T(c,'>',68,455,15,or,'800','left','"JetBrains Mono",monospace');
+  T(c,typed('SEARCH PACKETS',t%7,9)||'SEARCH PACKETS',88,454,12.5,dim,'600','left','"JetBrains Mono",monospace');
+
+  // OLED Tape Log Bay
+  card(c,52,484,408,414,16,oled);
+  const logs=[
+    ['BANK OTP','03:42:18','Verification code: 482910',true],
+    ['MESSAGES','03:41:02','Meet at the studio at 10?',false],
+    ['CALENDAR','03:38:45','Design review in 15 min',true],
+    ['SIGNAL','03:34:11','Encrypted packet archived',false]
+  ];
+  const pulse=clamp(((t%5)-.2)*3);
+  logs.forEach(([app,tm,msg,auto],k)=>{
+    const y=500+k*98;
+    if(k===0)c.globalAlpha=.4+.6*pulse;
+    c.fillStyle=auto?or:'#2A2A2A';rrect(c,70,y+4,26,26,6);c.fill();
+    T(c,app[0],83,y+22,13,auto?'#fff':txt,'800','center','"JetBrains Mono",monospace');
+    T(c,app,108,y+20,13,txt,'700','left','"JetBrains Mono",monospace');
+    if(auto){
+      c.fillStyle='rgba(255,85,0,0.18)';rrect(c,210,y+5,112,20,5);c.fill();
+      T(c,'AUTO-CLEARED',266,y+19,9.5,or,'800','center','"JetBrains Mono",monospace');
+    }
+    T(c,tm,442,y+20,11,dim,'600','right','"JetBrains Mono",monospace');
+    T(c,msg,70,y+52,13,k===0?txt:'#B8B8B2','500','left','"JetBrains Mono",monospace');
+    c.globalAlpha=1;
+    if(k<3){c.fillStyle=line;c.fillRect(70,y+76,372,1)}
+  });
+
+  // Bottom Hardware Keys
+  [['JSON',68,false],['TXT',62,false],['PURGE',76,false],['PAUSE',76,false],['PRO',92,true]].reduce((x,[lbl,w,solid])=>{
+    c.fillStyle='#C9C9C4';rrect(c,x,916,w,42,8);c.fill();
+    c.fillStyle=solid?or:'#F2F2F0';rrect(c,x,913,w,40,8);c.fill();
+    if(!solid){c.strokeStyle='#D9D9D5';c.lineWidth=1.5;c.stroke()}
+    T(c,lbl,x+w/2,938,11,solid?'#fff':'#1A1A1A','800','center','"JetBrains Mono",monospace');
+    return x+w+8;
+  },52);
 }
 function note(c,i,t,md){
   const col=i.color,P=t%10;card(c,36,270,440,640,32);

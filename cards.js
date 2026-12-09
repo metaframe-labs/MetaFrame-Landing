@@ -16,7 +16,8 @@ const PRODS=[
   ['Mindbook','Markdown cloud notes','#3d8bff','MindbookPro','mindbook','Markdown notes that follow you across devices.','https://play.google.com/store/apps/details?id=com.melihcandemir.mindbook','live'],
   ['RetroDeck OS','100-in-1 Retro Console & OS','#94B07C','RetroDeck','retrodeck','Authentic Nokia 3310 OS firmware, 100-in-1 60FPS retro arcade cartridges, 9-provider BYOK AI, live WAP browser and real-time piezo ringtone synthesizer.','https://github.com/neurodivergent-dev/retrodeck-arcade','live'],
   ['CyberDeck OS','First Programmable Launcher','#00f0ff','CyberDeck','cyberdeck','The first mobile programmable launcher — live TSX/XML widget studio, autonomous coding agent, 60FPS WebGL hyper-shaders, terminal telemetry and procedural synth.','https://play.google.com/store/apps/details?id=com.metaframe.cyberdeck','live'],
-  ['UPS Control','Power Monitor & AI Telemetry','#00E5FF','UPSControl','upscontrol','Real-time UPS battery, AC voltage and load monitor with outage alerts, event timeline and 9-provider BYOK AI diagnostics.','https://play.google.com/store/apps/details?id=com.metaframe.upscore','live']
+  ['UPS Control','Power Monitor & AI Telemetry','#00E5FF','UPSControl','upscontrol','Real-time UPS battery, AC voltage and load monitor with outage alerts, event timeline and 9-provider BYOK AI diagnostics.','https://play.google.com/store/apps/details?id=com.metaframe.upscore','live'],
+  ['Black Box','Offline Notification Archive','#FF5500','BlackBox','blackbox','Zero-internet local notification black box — captures auto-cleared alerts, searches history, and protects privacy in an industrial OLED shell.','https://play.google.com/store/apps/details?id=com.metaframe.blackbox','live']
 ].map((p,i)=>({name:p[0],tag:p[1],color:p[2],icon:p[3],slug:p[4],desc:p[5],url:p[6],status:p[7]||'live',i}));
 const cid=p=>`MF-${String(p.i+1).padStart(2,'0')}`;
 
