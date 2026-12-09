@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MetaFrame Labs — Building Intelligent Products at Scale</title>
 <meta name="description" content="MetaFrame Labs builds AI-native, privacy-prioritizing products: Meta Box, RetroDeck OS, Neurodivergence, Mindhouse, Divergent AI, FocusTabs, Mindbook, CyberDeck OS, UPS Control, and Black Box.">
-<meta name="keywords" content="MetaFrame Labs, RetroDeck OS, Meta Box, Mindbook, FocusTabs, Mindhouse, Divergent AI, Neurodivergence, CyberDeck OS, UPS Control, Black Box, Notification Log, AI native, open source, mobile apps">
+<meta name="keywords" content="MetaFrame Labs, RetroDeck OS, Meta Box, Mindbook, FocusTabs, Mindhouse, Divergent AI, Neurodivergence, CyberDeck OS, UPS Control, Black Box, Notification Log, AI native, privacy-first, mobile apps">
 <meta name="author" content="MetaFrame Labs">
 <meta property="og:title" content="MetaFrame Labs — Building Intelligent Products at Scale">
-<meta property="og:description" content="AI-native, privacy-first software products shipped globally. Explore our flagship apps, retro console firmware, and open-source intelligence layers.">
+<meta property="og:description" content="AI-native, privacy-first software products shipped globally. Explore our flagship apps and retro console firmware.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="icons/MetaFrame.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -146,9 +146,6 @@
 <link rel="apple-touch-icon" href="icons/MetaFrame.png">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="cards.css">
-<link rel="stylesheet" href="intel.css">
-<link rel="stylesheet" href="babel.css">
-<link rel="stylesheet" href="aes.css">
 </head>
 <body>
 <div id="boot"><pre id="bootlog"></pre></div>
@@ -159,7 +156,7 @@
 
 <nav>
   <a class="logo" href="#top"><span>M</span>etaFrame<i>/labs</i></a>
-  <div class="links"><a href="#lab">Lab</a><a href="#console">Console</a><a href="#products">Products</a><a href="#intel">Open source</a><a href="#principles">Principles</a><a href="#contact">Contact</a></div>
+  <div class="links"><a href="#lab">Lab</a><a href="#console">Console</a><a href="#products">Products</a><a href="#principles">Principles</a><a href="#contact">Contact</a></div>
 </nav>
 
 <header id="top">
@@ -284,107 +281,8 @@
   </div>
 </section>
 
-  <section id="intel">
-    <h2><small>04</small> Open source</h2>
-    <div class="stage">
-      <div class="layer grid" data-z="0.012"></div>
-      <div class="layer" data-z="0.012"><canvas></canvas></div>
-      <div class="layer" data-z="0.03"><canvas></canvas></div>
-      <div class="layer" data-z="0.07"><canvas></canvas></div>
-      <div class="scan"></div><div class="vig"></div>
-      <div class="hud">
-        <div class="top"><span>// REPO-INTELLIGENCE-LAYER</span><span>MCP + CLI &middot; TypeScript / Expo &middot; Zero-Config</span></div>
-        <div>
-          <h3 class="ttl" data-t="Repo intelligence layer">Repo <em>intelligence</em> layer</h3>
-          <p class="sub">Zero-config MCP + CLI semantic knowledge graph and 6-gate closed-loop verification layer for TypeScript &amp; React Native/Expo codebases &mdash; AST-accurate dependencies, blast-radius analysis, and provider-agnostic AI summaries without burning tokens on raw source.</p>
-          <div class="gates">
-            <div class="gate">01<b>TypeScript</b></div><div class="gate">02<b>Blast radius</b></div><div class="gate">03<b>Theme tokens</b></div>
-            <div class="gate">04<b>Zero-emoji</b></div><div class="gate">05<b>i18n integrity</b></div><div class="gate">06<b>AST health</b></div>
-          </div>
-          <div class="cta"><a data-cursor="open" href="https://github.com/metaframe-labs/repo-intelligence-layer" target="_blank" rel="noopener">VIEW ON GITHUB &#8599;</a><code>click the scene to pulse the graph</code></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="stage stage-babel">
-      <div class="layer grid" data-z="0.012"></div>
-      <div class="layer" data-z="0.012"><canvas></canvas></div>
-      <div class="layer" data-z="0.03"><canvas></canvas></div>
-      <div class="layer" data-z="0.07"><canvas></canvas></div>
-      <div class="scan"></div><div class="vig"></div>
-      <div class="hud">
-        <div class="top"><span>// REPO-02 · I18NEXT-LOCAL-INFERENCE</span><span>Ollama &middot; 29 locales &middot; 0 cloud calls</span></div>
-        <div class="mid">
-          <div class="pitch">
-            <h3 class="ttl">One string, <em>29 faces.</em></h3>
-            <p class="sub"><b>i18next-local-inference</b> &mdash; an i18n dashboard that points local <b>Ollama</b> models at your locale files. One model fills every missing translation; a second model judges the suspicious ones: <i>cognate or forgotten?</i> Zero cloud, zero API keys, streamed over ndjson.</p>
-            <div class="gates">
-              <div class="gate">01<b>Local Ollama</b></div><div class="gate">02<b>Translator 12b</b></div><div class="gate">03<b>Judge 26b</b></div>
-              <div class="gate">04<b>29 locales</b></div><div class="gate">05<b>ndjson stream</b></div><div class="gate">06<b>Zero cloud</b></div>
-            </div>
-            <div class="cta"><a data-cursor="open" href="https://github.com/neurodivergent-dev/i18next-local-inference" target="_blank" rel="noopener">VIEW ON GITHUB &#8599;</a><code>simulation &middot; the real judge runs on your machine</code></div>
-          </div>
-          <div class="term babel-term">
-            <div class="bar"><i></i><i></i><i></i><span>babel://pipeline &middot; localhost:5960</span>
-              <span class="mleds"><span class="mled" id="bledT" title="translator gemma4:12b">12b<i></i></span><span class="mled j" id="bledJ" title="judge gemma4:26b">26b<i></i></span></span>
-            </div>
-            <div class="body">
-              <div class="chips">
-                <button type="button">Welcome back!</button><button type="button">Flashcards</button><button type="button">AI tutor</button><button type="button">Focus session complete</button><button type="button">WiFi</button>
-              </div>
-              <form id="babelForm"><span>&gt;</span><input id="babelInp" autocomplete="off" maxlength="24" placeholder="feed the judge a string…"><button>run</button></form>
-              <div class="gridwrap"><div class="tilegrid" id="babelTiles"></div></div>
-              <div class="bout" id="babelOut" aria-live="polite"></div>
-              <div class="bphases" id="babelPhases"><b>discover</b><b>translate</b><b>judge</b><b>verify</b></div>
-            </div>
-          </div>
-        </div>
-        <div class="top bot"><span>translator &middot; gemma4:12b</span><span id="babelLang">locale: --</span><span>judge &middot; gemma4:26b</span></div>
-      </div>
-    </div>
-    <p class="note">Open source, Apache-2.0. This demo replays a scripted slice of the real pipeline &mdash; on your machine it runs fully local via Ollama, streaming over ndjson.</p>
-
-    <div class="stage stage-aes">
-      <div class="layer grid" data-z="0.012"></div>
-      <div class="layer" data-z="0.02"><canvas></canvas></div>
-      <div class="scan"></div><div class="vig"></div>
-      <div class="hud">
-        <div class="top"><span>// REPO-03 · AUTONOMOUS-ENGINEERING-SYSTEM</span><span>Bun &middot; Tauri &middot; MCP stdio &middot; MIT</span></div>
-        <div class="mid">
-          <div class="pitch">
-            <h3 class="ttl">Three agents. <em>Six gates.</em></h3>
-            <p class="sub"><b>autonomousengineeringsystem</b> &mdash; the closed loop. Orion drafts the PRD, Daedalus locks the ADR, Vulcan plans the work, the executor writes the code &mdash; and <i>Aegis</i>, six compiler-grounded gates, refuses every commit until it's green. Gate fails? The loop heals itself and ships anyway. No context dumping: AST receipts, zero token waste.</p>
-            <div class="gates">
-              <div class="gate">01<b>Zero-token waste</b></div><div class="gate">02<b>Compiler-grounded</b></div><div class="gate">03<b>Self-healing loop</b></div>
-              <div class="gate">04<b>Blast radius</b></div><div class="gate">05<b>Local Ollama</b></div><div class="gate">06<b>MCP stdio</b></div>
-            </div>
-            <div class="cta"><a data-cursor="open" href="https://github.com/neurodivergent-dev/autonomousengineeringsystem" target="_blank" rel="noopener">VIEW ON GITHUB &#8599;</a><code>bun run impact -t ./your-repo &middot; 643 files · 693ms</code></div>
-          </div>
-          <div class="term aes-term">
-            <div class="bar"><i></i><i></i><i></i><span>aes://mission-control &middot; bun</span>
-              <span class="mleds"><span class="mled" id="aledOri" title="orion · PRD">ORI<i></i></span><span class="mled j" id="aledDae" title="daedalus · ADR">DAE<i></i></span><span class="mled" id="aledVul" title="vulcan · plan">VUL<i></i></span><span class="mled j" id="aledAeg" title="aegis · gates">AEG<i></i></span></span>
-            </div>
-            <div class="body">
-              <div class="chips">
-                <button type="button">dark mode toggle</button><button type="button">streak widget</button><button type="button">i18n loader refactor</button>
-              </div>
-              <form id="aesForm"><span>&gt;</span><input id="aesInp" autocomplete="off" maxlength="32" placeholder="assign a mission…"><button>launch</button></form>
-              <div class="alog" id="aesLog" aria-live="polite"></div>
-              <div class="aegis">
-                <div class="g">01<b>TSC</b></div><div class="g">02<b>BLAST</b></div><div class="g">03<b>THEME</b></div>
-                <div class="g">04<b>EMOJI</b></div><div class="g">05<b>I18N</b></div><div class="g">06<b>AST</b></div>
-              </div>
-              <div class="aphases" id="aesPhases"><b>index</b><b>crew</b><b>build</b><b>gates</b></div>
-            </div>
-          </div>
-        </div>
-        <div class="top bot"><span>orion &middot; PRD</span><span>daedalus &middot; ADR</span><span>vulcan &middot; plan</span></div>
-      </div>
-    </div>
-    <p class="note">MIT. The mission above is a scripted replay &mdash; on your machine the gates run for real over the TypeScript Compiler API, self-healing included.</p>
-  </section>
-    <section id="principles">
-  <h2><small>05</small> Operating principles</h2>
+<section id="principles">
+  <h2><small>04</small> Operating principles</h2>
   <ol class="rules">
     <li><b>Intelligence at the edge.</b> Your data belongs on your device first.</li>
     <li><b>Ship small, ship real.</b> A product in hands beats a deck on a screen.</li>
@@ -394,7 +292,7 @@
 </section>
 
 <section id="contact">
-  <h2><small>06</small> Open a channel</h2>
+  <h2><small>05</small> Open a channel</h2>
   <a class="big" id="mail" href="mailto:metaframe.labs@proton.me">metaframe.labs@proton.me</a>
   <p class="note">Also find us on Google Play: “MetaFrame Labs”.</p>
 </section>
@@ -409,8 +307,5 @@
 <script src="icons-data.js"></script>
 <script src="phone.js"></script>
 <script src="cards.js"></script>
-  <script src="intel.js"></script>
-  <script src="babel.js"></script>
-  <script src="aes.js"></script>
 </body>
 </html>
