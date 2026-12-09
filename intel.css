@@ -25,4 +25,14 @@
 #intel .cta code{font:12px 'JetBrains Mono',monospace;color:var(--dim)}
 #intel .stats{display:flex;gap:28px;flex-wrap:wrap;margin-top:18px;font:12px 'JetBrains Mono',monospace;color:var(--dim)}
 #intel .stats b{display:block;color:var(--fg);font-size:1.6rem;font-family:'Space Grotesk',sans-serif}
-@media(max-width:800px){#intel .gates{grid-template-columns:repeat(3,1fr)}#intel .stage{min-height:640px}}
+@media(max-width:800px){
+  #intel{padding:72px 5vw}
+  #intel .stage{height:auto;min-height:460px;margin-top:26px}
+  #intel .hud{position:relative;inset:auto;gap:18px}
+  #intel .top{flex-wrap:wrap;gap:6px 12px;font-size:10.5px}
+  #intel .gates{grid-template-columns:repeat(3,1fr);gap:6px}
+  #intel .gate{padding:8px 7px;font-size:10px}
+}
+@media(max-width:460px){
+  #intel .gates{grid-template-columns:repeat(2,1fr)}
+}

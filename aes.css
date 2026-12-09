@@ -51,7 +51,12 @@
 #intel .aphases b.done{color:var(--gold)}
 
 @media(max-width:900px){#intel .stage-aes .mid{grid-template-columns:1fr}}
-@media(max-width:560px){#intel .stage-aes .gates{grid-template-columns:repeat(2,1fr)}#intel .aegis{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:560px){
+  #intel .stage-aes .gates{grid-template-columns:repeat(2,1fr)}
+  #intel .aegis{grid-template-columns:repeat(3,1fr)}
+  #intel .aegis .g{font-size:9px;padding:6px 4px}
+  #intel .alog{min-height:160px;font-size:11px}
+}
 @media(prefers-reduced-motion:reduce){
   #intel .ln,#intel .aegis .g.run,#intel .aegis .g.fail{animation:none}
 }

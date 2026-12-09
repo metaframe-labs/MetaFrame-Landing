@@ -62,8 +62,10 @@
 
 @media(max-width:900px){#intel .stage-babel .mid{grid-template-columns:1fr}}
 @media(max-width:560px){
-  #intel .tilegrid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+  #intel .tilegrid{grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px}
   #intel .stage-babel .gates{grid-template-columns:repeat(2,1fr)}
+  #intel .mleds{margin-left:0;width:100%}
+  #intel .stage-babel .bot{flex-wrap:wrap;gap:6px 12px}
 }
 @media(prefers-reduced-motion:reduce){
   #intel .tile.miss .tx,#intel .mled.live i,#intel .mled.j.live i{animation:none}

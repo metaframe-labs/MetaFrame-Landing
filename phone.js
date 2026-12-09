@@ -419,12 +419,14 @@ function build(){
     baseY=0;
     if(m&&stage){
       const visH=2*z*Math.tan(camera.fov*Math.PI/360);
-      const pr=stage.querySelector('.panel').getBoundingClientRect();
-      // Panelin üstünde kalan gerçek boşluk oranı: pr.top / h
-      const freeRatio=pr.top>0?pr.top/h:0.62;
+      const panel=stage.querySelector('.panel');
+      const bottomPx=parseFloat(getComputedStyle(panel).bottom)||0;
+      const panelTop=h-bottomPx-panel.offsetHeight;
+      // Panelin üstünde kalan gerçek boşluk oranı (animasyon translate'inden bağımsız)
+      const freeRatio=panelTop>0?panelTop/h:0.62;
       // Telefonun merkezini boş alanın tam ortasına hizala
       const targetCenterRatio=freeRatio*0.48;
-      baseY=clamp((0.5-targetCenterRatio)*visH,0,visH/2-2.4);
+      baseY=clamp((0.5-targetCenterRatio)*visH,0,visH/2-2.2);
     }};
   addEventListener('resize',size);size();
 
