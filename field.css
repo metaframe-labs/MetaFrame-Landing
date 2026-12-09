@@ -70,6 +70,8 @@ button {
   font-weight: 700;
   letter-spacing: -0.02em;
   font-size: 1.05rem;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .brand-led {
@@ -78,13 +80,15 @@ button {
   border-radius: 50%;
   background: var(--orange);
   box-shadow: 0 0 8px rgba(255, 85, 0, 0.55);
+  flex-shrink: 0;
 }
 
 .nav-actions {
   display: flex;
   align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
 }
 
 /* ---------- Physical Hardware Keycaps ---------- */
@@ -99,6 +103,7 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 7px;
+  white-space: nowrap;
   background: var(--casing);
   color: var(--ink);
   border: 1px solid var(--bevel);
@@ -726,6 +731,24 @@ html.stage-open body {
 }
 
 @media (max-width: 640px) {
+  .topbar {
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 4.5vw 10px;
+  }
+  .topbar-inner {
+    gap: 8px;
+  }
+  .brand {
+    font-size: 0.92rem;
+    gap: 7px;
+  }
+  .nav-actions {
+    gap: 6px;
+  }
+  .nav-actions .key {
+    padding: 7px 9px;
+    font-size: 10px;
+    gap: 5px;
+  }
   main {
     padding: 18px 4.5vw 56px;
   }
