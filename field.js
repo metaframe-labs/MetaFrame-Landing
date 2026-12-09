@@ -135,15 +135,194 @@
     },
   ];
 
-  // ---------- Tactile WebAudio switch synth ----------
+  // ---------- Teenage Engineering OP-1 / Pocket Operator WebAudio Synth ----------
   const snd = {
     on: false,
     ctx: null,
+    master: null,
+    musicBus: null,
+    noiseBuf: null,
+    timer: 0,
+    step: 0,
+    nextTime: 0,
     init() {
       const A = window.AudioContext || window.webkitAudioContext;
       if (!A) return false;
-      this.ctx = new A();
+      const c = (this.ctx = new A());
+      const master = (this.master = c.createGain());
+      master.gain.value = 0;
+      master.connect(c.destination);
+
+      // Warm tape-filtered music bus + dotted-8th echo
+      const bpm = 108;
+      const sp = 60 / bpm / 4;
+      const bus = (this.musicBus = c.createGain());
+      bus.gain.value = 0.65;
+
+      const toneLP = c.createBiquadFilter();
+      toneLP.type = 'lowpass';
+      toneLP.frequency.value = 2200;
+      bus.connect(toneLP);
+      toneLP.connect(master);
+
+      const dly = c.createDelay();
+      dly.delayTime.value = sp * 3;
+      const dlyLP = c.createBiquadFilter();
+      dlyLP.type = 'lowpass';
+      dlyLP.frequency.value = 1500;
+      const fb = c.createGain();
+      fb.gain.value = 0.28;
+      const dlyWet = c.createGain();
+      dlyWet.gain.value = 0.24;
+      toneLP.connect(dly);
+      dly.connect(dlyLP).connect(fb).connect(dly);
+      dlyLP.connect(dlyWet).connect(master);
+
+      const nz = (this.noiseBuf = c.createBuffer(1, Math.floor(c.sampleRate * 0.25), c.sampleRate));
+      const nd = nz.getChannelData(0);
+      for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+
+      this.sp = sp;
       return true;
+    },
+    hz: (midi) => 440 * Math.pow(2, (midi - 69) / 12),
+    playPluck(freq, t, dur, vol, fmAmt = 0.35) {
+      const c = this.ctx;
+      const car = c.createOscillator();
+      const mod = c.createOscillator();
+      const modG = c.createGain();
+      const g = c.createGain();
+      car.type = 'sine';
+      car.frequency.setValueAtTime(freq, t);
+      mod.type = 'sine';
+      mod.frequency.setValueAtTime(freq * 2, t);
+      modG.gain.setValueAtTime(freq * fmAmt, t);
+      modG.gain.exponentialRampToValueAtTime(1, t + Math.min(0.14, dur * 0.45));
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      mod.connect(modG).connect(car.frequency);
+      car.connect(g).connect(this.musicBus);
+      mod.start(t);
+      car.start(t);
+      mod.stop(t + dur + 0.03);
+      car.stop(t + dur + 0.03);
+    },
+    playPad(notes, t, dur) {
+      notes.forEach((m, idx) => {
+        const c = this.ctx;
+        const o = c.createOscillator();
+        const g = c.createGain();
+        o.type = idx === 0 ? 'triangle' : 'sine';
+        o.frequency.setValueAtTime(this.hz(m), t);
+        const v = idx === 0 ? 0.036 : 0.017;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(v, t + 0.08);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g).connect(this.musicBus);
+        o.start(t);
+        o.stop(t + dur + 0.04);
+      });
+    },
+    playKick(t) {
+      const c = this.ctx;
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(118, t);
+      o.frequency.exponentialRampToValueAtTime(42, t + 0.095);
+      g.gain.setValueAtTime(0.16, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.19);
+      o.connect(g).connect(this.master);
+      o.start(t);
+      o.stop(t + 0.21);
+    },
+    playRim(t, vol = 0.03) {
+      const c = this.ctx;
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(840, t);
+      o.frequency.exponentialRampToValueAtTime(340, t + 0.025);
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
+      o.connect(g).connect(this.musicBus);
+      o.start(t);
+      o.stop(t + 0.04);
+    },
+    playHat(t, vol = 0.018) {
+      const c = this.ctx;
+      const src = c.createBufferSource();
+      src.buffer = this.noiseBuf;
+      const hp = c.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 6800;
+      const g = c.createGain();
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.026);
+      src.connect(hp).connect(g).connect(this.master);
+      src.start(t);
+      src.stop(t + 0.035);
+    },
+    scheduleStep(step, t) {
+      const chords = [
+        [53, 60, 64, 67, 72], // Fmaj9
+        [52, 59, 62, 67, 71], // Em7
+        [50, 57, 60, 64, 69], // Dm9
+        [48, 55, 59, 62, 67], // Cmaj9
+      ];
+      const bar = (step >> 4) % 4;
+      const s = step % 16;
+      const ch = chords[bar];
+
+      if (s === 0) this.playPad(ch.slice(0, 4), t, this.sp * 15.5);
+      if (s === 0 || s === 6 || s === 10) this.playKick(t);
+      if (s === 4 || s === 12) this.playRim(t, 0.032);
+      if (s === 2 || s === 5 || s === 8 || s === 11 || s === 14) this.playHat(t, s === 14 ? 0.024 : 0.014);
+
+      const arpSteps = [0, 3, 6, 8, 11, 14];
+      const arpIdx = arpSteps.indexOf(s);
+      if (arpIdx !== -1) {
+        const note = ch[1 + ((arpIdx + bar) % 4)] + (bar === 3 && s === 14 ? 12 : 0);
+        this.playPluck(this.hz(note), t, this.sp * 2.2, 0.042, 0.45);
+      }
+      if (s === 0 || s === 8) {
+        this.playPluck(this.hz(ch[0]), t, this.sp * 3.5, 0.055, 0.18);
+      }
+    },
+    startSeq() {
+      if (this.timer) return;
+      this.nextTime = this.ctx.currentTime + 0.05;
+      this.timer = setInterval(() => {
+        if (!this.on || document.hidden) return;
+        if (this.nextTime < this.ctx.currentTime) this.nextTime = this.ctx.currentTime + 0.04;
+        while (this.nextTime < this.ctx.currentTime + 0.22) {
+          this.scheduleStep(this.step++, this.nextTime);
+          this.nextTime += this.sp;
+        }
+      }, 65);
+    },
+    stopSeq() {
+      if (this.timer) {
+        clearInterval(this.timer);
+        this.timer = 0;
+      }
+    },
+    set(next) {
+      if (next && !this.ctx && !this.init()) return;
+      this.on = next;
+      const c = this.ctx;
+      if (!c) return;
+      if (next && c.state === 'suspended') c.resume();
+      this.master.gain.cancelScheduledValues(c.currentTime);
+      this.master.gain.setValueAtTime(this.master.gain.value, c.currentTime);
+      this.master.gain.linearRampToValueAtTime(next ? 0.55 : 0, c.currentTime + (next ? 0.5 : 0.22));
+      if (next) {
+        this.click('up');
+        this.startSeq();
+      } else {
+        this.stopSeq();
+      }
     },
     click(kind) {
       if (!this.on) return;
@@ -182,8 +361,7 @@
   const soundBtn = document.getElementById('soundBtn');
   if (soundBtn) {
     soundBtn.addEventListener('click', () => {
-      snd.on = !snd.on;
-      if (snd.on) snd.click('up');
+      snd.set(!snd.on);
       soundBtn.classList.toggle('latched', snd.on);
       soundBtn.querySelector('.lbl').textContent = snd.on ? 'Sound: On' : 'Sound: Off';
     });
@@ -191,7 +369,7 @@
 
   document.addEventListener('pointerdown', (e) => {
     const k = e.target.closest('.key');
-    if (k && snd.on) snd.click('down');
+    if (k && k.id !== 'soundBtn' && snd.on) snd.click('down');
   });
 
   // ---------- Featured Interactive Black Box Hardware Unit ----------
@@ -280,6 +458,10 @@
   pingBtn?.addEventListener('click', () => {
     if (paused) paused = false;
     pushSample(onlyCleared);
+    if (snd.on) {
+      snd.tone(880, 0.07, 'sine', 0.04);
+      snd.tone(1174.66, 0.09, 'sine', 0.04, 0.055);
+    }
   });
 
   renderUnit();
