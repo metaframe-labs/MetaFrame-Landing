@@ -44,22 +44,26 @@ const carts=PRODS.map(p=>{
   return b;
 });
 
-// spring tilt on rack cartridges (foil + tilt track the cursor)
+// spring tilt on rack cartridges (fine desktop pointers only, runs on demand)
+const fine=matchMedia('(pointer:fine)').matches;
+const K=.1,D=.78;let tiltRaf=0;
 const S=carts.map(c=>{
   const st={rx:0,ry:0,vx:0,vy:0,tx:0,ty:0,hi:0,thi:0,px:50,py:30,tpx:50,tpy:30,active:false};
-  if(!reduce){
+  if(fine&&!reduce){
     c.addEventListener('pointermove',e=>{
       const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
       st.ty=(x-.5)*18;st.tx=-(y-.5)*15;st.tpx=x*100;st.tpy=y*100;st.thi=1;st.active=true;
+      if(!tiltRaf)tiltRaf=requestAnimationFrame(loop);
     });
     c.addEventListener('pointerleave',()=>{st.tx=st.ty=0;st.thi=0;st.tpx=50;st.tpy=30});
   }
   return st;
 });
-const K=.1,D=.78;
-(function loop(){
+function loop(){
+  let any=false;
   for(let i=0;i<S.length;i++){
     const s=S[i];if(!s.active)continue;
+    any=true;
     s.vx=(s.vx+(s.tx-s.rx)*K)*D;s.vy=(s.vy+(s.ty-s.ry)*K)*D;
     s.rx+=s.vx;s.ry+=s.vy;
     s.hi+=(s.thi-s.hi)*.12;s.px+=(s.tpx-s.px)*.2;s.py+=(s.tpy-s.py)*.2;
@@ -69,8 +73,8 @@ const K=.1,D=.78;
     c.style.setProperty('--hi',s.hi.toFixed(3));
     if(!s.thi&&Math.abs(s.rx)+Math.abs(s.ry)+Math.abs(s.vx)+Math.abs(s.vy)<.02&&s.hi<.01)s.active=false;
   }
-  requestAnimationFrame(loop);
-})();
+  tiltRaf=any?requestAnimationFrame(loop):0;
+}
 
 const snd=()=>window.__snd;
 function tone(f,d,t,v,w){const s=snd();if(s&&s.on)s.tone(f,d,t,v,w)}

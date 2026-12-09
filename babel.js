@@ -94,21 +94,26 @@ stage.addEventListener('pointermove',e=>{
 });
 stage.addEventListener('pointerleave',()=>{mx=my=0});
 stage.addEventListener('click',()=>{pulse=1;tone(220,.3,'sine',.05);tone(880,.3,'triangle',.04,.08)});
+const babelFine=matchMedia('(pointer:fine)').matches;
+let babelRaf=0;
+function babelLoop(){
+  if(!visible||reduce||document.hidden){babelRaf=0;return}
+  babelRaf=requestAnimationFrame(babelLoop);
+  pulse*=.95;tx+=(mx-tx)*.07;ty+=(my-ty)*.07;
+  if(babelFine){
+    stage.querySelectorAll('.layer').forEach(l=>{const z=parseFloat(l.dataset.z||0);
+      l.style.transform=`translate3d(${-tx*z*W}px,${-ty*z*H}px,0) scale(${1+z*1.6})`});
+    stage.style.transform=`perspective(1200px) rotateY(${tx*4}deg) rotateX(${-ty*4}deg)`;
+    stage.querySelector('.hud').style.transform=`translate3d(${tx*10}px,${ty*8}px,0)`;
+  }
+  draw();
+}
 new IntersectionObserver(e=>{
   visible=e[0].isIntersecting;
   if(visible&&!L[0].p.length)size();
+  if(visible&&!reduce&&!babelRaf)babelRaf=requestAnimationFrame(babelLoop);
 },{threshold:.05}).observe(stage);
 if(reduce)draw();
-(function loop(){
-  requestAnimationFrame(loop);
-  if(!visible||reduce)return;
-  pulse*=.95;tx+=(mx-tx)*.07;ty+=(my-ty)*.07;
-  stage.querySelectorAll('.layer').forEach(l=>{const z=parseFloat(l.dataset.z||0);
-    l.style.transform=`translate3d(${-tx*z*W}px,${-ty*z*H}px,0) scale(${1+z*1.6})`});
-  stage.style.transform=`perspective(1200px) rotateY(${tx*4}deg) rotateX(${-ty*4}deg)`;
-  stage.querySelector('.hud').style.transform=`translate3d(${tx*10}px,${ty*8}px,0)`;
-  draw();
-})();
 
 // ---------- the pipeline: discover -> translate -> judge -> verify ----------
 function setPhase(i){phases.forEach((b,k)=>{b.classList.toggle('on',k===i);b.classList.toggle('done',k<i)})}

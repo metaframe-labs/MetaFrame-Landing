@@ -173,6 +173,7 @@ html.stage-open,html.stage-open body{overflow:hidden}
 #stage .play.soon{background:transparent;color:var(--c);border:1px dashed color-mix(in srgb,var(--c) 55%,transparent);box-shadow:none;pointer-events:none;transform:none}
 #stage small{display:block;margin-top:26px;color:#6c6b66;font:11px 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase}
 @media(max-width:800px){
+  #stage{backdrop-filter:none;background:radial-gradient(ellipse at 35% 40%,color-mix(in srgb,var(--c) 20%,#050507) 0,rgba(5,5,7,.97) 75%)}
   #stage .x{top:calc(14px + env(safe-area-inset-top,0px));right:14px}
   #stage .panel{right:auto;left:50%;top:auto;bottom:calc(3.5vh + env(safe-area-inset-bottom,0px));width:min(380px,90vw);transform:translate(-50%,30px);text-align:center}
   #stage.open .panel{transform:translate(-50%,0)}

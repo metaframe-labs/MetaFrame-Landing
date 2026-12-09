@@ -3,10 +3,11 @@
 document.body.classList.toggle('seen',!!sessionStorage.getItem('mf_seen'));sessionStorage.setItem('mf_seen',1);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine=matchMedia('(pointer:fine)').matches;
+const mob=!fine||innerWidth<760;
 
-// ===== 1. Smooth inertial scroll (Lenis) =====
+// ===== 1. Smooth inertial scroll (Lenis on fine desktop pointers only; touch uses native compositor scroll) =====
 let lenis=null;
-if(window.Lenis&&!reduce){
+if(window.Lenis&&fine&&!reduce){
   lenis=new Lenis({lerp:.085,smoothWheel:true});
   document.documentElement.style.scrollBehavior='auto';
   document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
@@ -57,9 +58,9 @@ if(!window.THREE||!canvas){ // fallback: loop for lenis/progress only
   (function raf(t){lenis&&lenis.raf(t);prog.style.transform=`scaleX(${scrollY/Math.max(1,document.body.scrollHeight-innerHeight)})`;requestAnimationFrame(raf)})(0);
   return;
 }
-const N=innerWidth<700?3500:7000;
+const N=mob?1400:7000;
 const renderer=new THREE.WebGLRenderer({canvas,antialias:false,alpha:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setPixelRatio(mob?1:Math.min(devicePixelRatio,2));
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(50,1,.1,100);camera.position.z=7;
 const group=new THREE.Group();scene.add(group);
@@ -132,16 +133,18 @@ addEventListener('resize',resize);resize();
 const mouseN={x:0,y:0},ms={x:0,y:0};
 addEventListener('pointermove',e=>{mouseN.x=e.clientX/innerWidth*2-1;mouseN.y=-(e.clientY/innerHeight*2-1)});
 const halfH=Math.tan(25*Math.PI/180)*7;
-let last=scrollY,vel=0,clock=0,shift=0,scl=1,alpha=1;
+let last=scrollY,vel=0,clock=0,shift=0,scl=1,alpha=1,themeCheck=0;
 function frame(t){
+  requestAnimationFrame(frame);
+  if(document.hidden||document.documentElement.classList.contains('stage-open')){clock=t;return}
   const dt=Math.min(.05,(t-clock)/1000||.016);clock=t;
   lenis&&lenis.raf(t);
   // scroll
   const sy=scrollY;vel+=((sy-last)-vel)*.15;last=sy;
   pickSection();
   prog.style.transform=`scaleX(${sy/Math.max(1,document.body.scrollHeight-innerHeight)})`;
-  // trailing cursor
-  tx+=(mx-tx)*.12;ty+=(my-ty)*.12;trail.style.transform=`translate(${tx}px,${ty}px)`;
+  // trailing cursor (desktop only)
+  if(fine){tx+=(mx-tx)*.12;ty+=(my-ty)*.12;trail.style.transform=`translate(${tx}px,${ty}px)`;}
   // group placement: hero right, then alternates sides, fades behind content
   const wide=aspect>1.1;
   const sideT=target===0?(wide?1:0):(target%2?-1:1)*(wide?1:0);
@@ -173,11 +176,10 @@ function frame(t){
   }
   geo.attributes.position.needsUpdate=true;
   mat.uniforms.uT.value=tm;
-  // theme colour follows the easter egg
-  const g=getComputedStyle(document.body).getPropertyValue('--gold').trim();if(g&&mat.uniforms.uC1.value.getStyle()!==g)mat.uniforms.uC1.value.set(g);
+  // theme colour follows the easter egg (throttled: avoid getComputedStyle every frame)
+  if((themeCheck++&31)===0){const g=getComputedStyle(document.body).getPropertyValue('--gold').trim();if(g&&mat.uniforms.uC1.value.getStyle()!==g)mat.uniforms.uC1.value.set(g);}
   mf.pulse*=.93;mf.vel=vel;mf.section=target;mf.mouse.x=mouseN.x;mf.mouse.y=mouseN.y;
   if(mf.render)mf.render(tm);else renderer.render(scene,camera);
-  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 })();

@@ -1,7 +1,8 @@
 ﻿// ---------- boot sequence ----------
 const lines=['> mounting metaframe.core ...','> loading models ............ ok','> privacy layer ............. ON','> telemetry ................. none','> welcome to the lab.'];
 const boot=document.getElementById('boot'),log=document.getElementById('bootlog');
-let bi=0;(function nx(){if(bi<lines.length){log.textContent+=lines[bi++]+'\n';setTimeout(nx,260)}else setTimeout(()=>boot.classList.add('done'),400)})();
+let bi=0;(function nx(){if(bi<lines.length){log.textContent+=lines[bi++]+'\n';setTimeout(nx,innerWidth<760?110:260)}else setTimeout(()=>boot.classList.add('done'),innerWidth<760?150:400)})();
+boot.addEventListener('click',()=>boot.classList.add('done'));
 if(sessionStorage.getItem('mf')){boot.classList.add('done')}sessionStorage.setItem('mf',1);
 document.getElementById('y').textContent=new Date().getFullYear();
 
@@ -40,9 +41,11 @@ function frame(){
   requestAnimationFrame(frame);
 }
 if(!window.THREE){addEventListener('resize',init);init();frame();}else cv.style.display='none';
-addEventListener('pointermove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;cur.style.left=e.clientX+'px';cur.style.top=e.clientY+'px'});
 const cur=document.getElementById('cursor');
-document.addEventListener('pointerover',e=>cur.classList.toggle('big',!!e.target.closest('a,button,.cart,input')));
+if(matchMedia('(pointer:fine)').matches){
+  addEventListener('pointermove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;cur.style.left=e.clientX+'px';cur.style.top=e.clientY+'px'});
+  document.addEventListener('pointerover',e=>cur.classList.toggle('big',!!e.target.closest('a,button,.cart,input')));
+}
 
 // ---------- reveal + counters (real values live in the HTML; the count-up is just polish) ----------
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -73,7 +73,8 @@ form button{background:var(--gold);border:0;border-radius:6px;padding:6px 16px;f
   .sub{margin:22px 0;font-size:1rem}
   .lead{font-size:1rem;margin-bottom:22px}
   .grid3{grid-template-columns:1fr;gap:12px}
-  .stat{padding:20px}
+  .stat{padding:20px;backdrop-filter:none;background:#0c0c10e8}
+  nav{backdrop-filter:none;background:linear-gradient(#07070af0,#07070acc 75%,transparent)}
   .stat b{font-size:2.6rem}
   .rules li{padding:18px 0 18px 38px;font-size:1rem}
   .rules li::before{top:21px;font-size:12px}

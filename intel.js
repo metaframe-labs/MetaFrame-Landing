@@ -2,12 +2,14 @@
 (function(){
 const st=document.querySelector('#intel .stage');if(!st)return;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fine=matchMedia('(pointer:fine)').matches;
+const mob=!fine||innerWidth<800;
 const hud=st.querySelector('.hud'),title=st.querySelector('.ttl');
 const layers=[...st.querySelectorAll('.layer')];
 const gates=[...st.querySelectorAll('.gate')];
 const cv=[...st.querySelectorAll('canvas')];
-const DPR=Math.min(devicePixelRatio||1,2);
-let W=0,H=0,mx=0,my=0,tx=0,ty=0,visible=false,t=0,pulse=0;
+const DPR=mob?1:Math.min(devicePixelRatio||1,2);
+let W=0,H=0,mx=0,my=0,tx=0,ty=0,visible=false,t=0,pulse=0,rafId=0;
 
 // three graph layers: far (dim, slow), mid, near (bright, big, blurry)
 const cfg=[{n:46,r:1.2,a:.25,link:110,z:.012,hue:'39,227,154'},{n:34,r:2,a:.5,link:150,z:.03,hue:'39,227,154'},{n:12,r:4.5,a:.75,link:240,z:.07,hue:'255,178,30'}];
@@ -26,7 +28,10 @@ st.addEventListener('pointermove',e=>{
 });
 st.addEventListener('pointerleave',()=>{mx=my=0});
 st.addEventListener('click',()=>{pulse=1;const s=window.__snd;if(s&&s.on){s.tone(220,.3,'sine',.05);s.tone(880,.3,'triangle',.04,.08)}});
-new IntersectionObserver(e=>{visible=e[0].isIntersecting},{threshold:.05}).observe(st);
+new IntersectionObserver(e=>{
+  visible=e[0].isIntersecting;
+  if(visible&&!rafId)rafId=requestAnimationFrame(loop);
+},{threshold:.05}).observe(st);
 
 function draw(){
   for(let li=0;li<L.length;li++){
@@ -49,20 +54,20 @@ function draw(){
     }
     for(const n of p){
       const r=c.r*(1+.25*Math.sin(n.ph))+pulse*2;
-      ctx.fillStyle=`rgba(${c.hue},${c.a+.2})`;ctx.shadowColor=`rgb(${c.hue})`;ctx.shadowBlur=li===2?24:8;
+      ctx.fillStyle=`rgba(${c.hue},${c.a+.2})`;if(!mob){ctx.shadowColor=`rgb(${c.hue})`;ctx.shadowBlur=li===2?24:8;}
       ctx.beginPath();ctx.arc(n.x,n.y,r,0,6.283);ctx.fill();
     }
-    ctx.shadowBlur=0;
+    if(!mob)ctx.shadowBlur=0;
   }
 }
 
 let gi=-1,gt=0;
 function loop(){
-  requestAnimationFrame(loop);
-  if(!visible)return;
+  if(!visible||document.hidden){rafId=0;return}
+  rafId=requestAnimationFrame(loop);
   t+=.016;pulse*=.94;
   tx+=(mx-tx)*.07;ty+=(my-ty)*.07;
-  if(!reduce){
+  if(!reduce&&!mob){
     layers.forEach(l=>{const z=parseFloat(l.dataset.z||0);
       l.style.transform=`translate3d(${-tx*z*W}px,${-ty*z*H}px,0) scale(${1+z*2})`});
     st.style.transform=`perspective(1200px) rotateY(${tx*5}deg) rotateX(${-ty*5}deg)`;
@@ -73,7 +78,6 @@ function loop(){
   gt+=.016;if(gt>.7){gt=0;gi++;if(gi>6){gi=-1;gates.forEach(g=>g.classList.remove('on'))}else if(gi<6)gates[gi].classList.add('on')}
 }
 layers.forEach((l,i)=>{if(!l.dataset.z)l.dataset.z=[.0,.012,.03,.07][i]||0});
-loop();
 
 // title scramble on first view
 if(!reduce&&title){

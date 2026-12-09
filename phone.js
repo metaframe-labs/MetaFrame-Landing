@@ -412,7 +412,7 @@ function build(){
   const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.BufferAttribute(p,3));
   ring=new THREE.Points(rg,new THREE.PointsMaterial({size:.035,transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false}));scene.add(ring);
 
-  size=()=>{const w=innerWidth,h=innerHeight,m=w<800;renderer.setSize(w,h,false);camera.aspect=w/h;
+  size=()=>{const w=innerWidth,h=innerHeight,m=w<800;renderer.setPixelRatio(Math.min(devicePixelRatio,m?1.5:2));renderer.setSize(w,h,false);camera.aspect=w/h;
     const z=m?15.2:10.5;
     camera.position.set(0,0,z);camera.lookAt(0,0,0);camera.updateProjectionMatrix();
     // mobile: the info panel sits at the bottom, lift the phone so it never covers the text

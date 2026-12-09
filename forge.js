@@ -100,9 +100,10 @@ function textCanvas(str){
 // ---------- WebGL engine ----------
 function initGL(){
   if(!window.THREE)return null;
-  const N=innerWidth<700?4500:9000;
+  const mob=!matchMedia('(pointer:fine)').matches||innerWidth<760;
+  const N=mob?1800:9000,dpr=mob?1:Math.min(devicePixelRatio,2);
   const renderer=new THREE.WebGLRenderer({antialias:false,alpha:true,powerPreference:'high-performance'});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor(0,0);
+  renderer.setPixelRatio(dpr);renderer.setClearColor(0,0);
   const cv=renderer.domElement;cv.className='forge-cv';stage.prepend(cv);
   const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.1,60);cam.position.z=10;
   const group=new THREE.Group();scene.add(group);
@@ -114,7 +115,7 @@ function initGL(){
   const add=(name,arr,n)=>{const b=new THREE.BufferAttribute(arr,n);b.setUsage(THREE.DynamicDrawUsage);geo.setAttribute(name,b);bufs[name]=b};
   geo.setAttribute('position',new THREE.BufferAttribute(mk(3),3));
   add('aFrom',A.from,3);add('aTo',A.to,3);add('cFrom',A.cf,3);add('cTo',A.ct,3);add('aRnd',A.rnd,4);
-  const U={uT:{value:0},uMorph:{value:1},uChaos:{value:0},uVort:{value:0},uAng:{value:0},uSpin:{value:1},uPx:{value:Math.min(devicePixelRatio,2)},
+  const U={uT:{value:0},uMorph:{value:1},uChaos:{value:0},uVort:{value:0},uAng:{value:0},uSpin:{value:1},uPx:{value:dpr},
     uPR:{value:0},uPA:{value:0},uPtr:{value:new THREE.Vector2(99,99)},uPtrOn:{value:0}};
   const mat=new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
     vertexShader:`attribute vec3 aFrom,aTo,cFrom,cTo;attribute vec4 aRnd;

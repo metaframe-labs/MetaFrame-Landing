@@ -106,28 +106,33 @@ stage.addEventListener('pointermove',e=>{
 });
 stage.addEventListener('pointerleave',()=>{mx=my=0});
 stage.addEventListener('click',()=>{pulse=1;blips.forEach(b=>b.hit=1);tone(220,.3,'sine',.05);tone(880,.3,'triangle',.04,.08)});
-new IntersectionObserver(e=>{
-  visible=e[0].isIntersecting;
-  if(visible&&!blips.length)size();
-},{threshold:.05}).observe(stage);
-addEventListener('resize',()=>{size();if(reduce)draw()});
-document.fonts&&document.fonts.ready.then(()=>{size();if(reduce)draw()});
-if(reduce)draw();
-(function loop(){
-  requestAnimationFrame(loop);
-  if(!visible||reduce)return;
+const aesFine=matchMedia('(pointer:fine)').matches;
+let aesRaf=0;
+function aesLoop(){
+  if(!visible||reduce||document.hidden){aesRaf=0;return}
+  aesRaf=requestAnimationFrame(aesLoop);
   tt+=.016;sweep=(sweep+.011)%6.283;pulse*=.94;
   tx+=(mx-tx)*.07;ty+=(my-ty)*.07;
-  stage.querySelectorAll('.layer').forEach(l=>{const z=parseFloat(l.dataset.z||0);
-    l.style.transform=`translate3d(${-tx*z*W}px,${-ty*z*H}px,0) scale(${1+z*1.6})`});
-  stage.style.transform=`perspective(1200px) rotateY(${tx*4}deg) rotateX(${-ty*4}deg)`;
-  stage.querySelector('.hud').style.transform=`translate3d(${tx*10}px,${ty*8}px,0)`;
+  if(aesFine){
+    stage.querySelectorAll('.layer').forEach(l=>{const z=parseFloat(l.dataset.z||0);
+      l.style.transform=`translate3d(${-tx*z*W}px,${-ty*z*H}px,0) scale(${1+z*1.6})`});
+    stage.style.transform=`perspective(1200px) rotateY(${tx*4}deg) rotateX(${-ty*4}deg)`;
+    stage.querySelector('.hud').style.transform=`translate3d(${tx*10}px,${ty*8}px,0)`;
+  }
   for(const b of blips){
     let d=Math.abs(sweep-b.a)%6.283;if(d>3.14159)d=6.283-d;
     if(d<.055)b.hit=1;
   }
   draw();
-})();
+}
+new IntersectionObserver(e=>{
+  visible=e[0].isIntersecting;
+  if(visible&&!blips.length)size();
+  if(visible&&!reduce&&!aesRaf)aesRaf=requestAnimationFrame(aesLoop);
+},{threshold:.05}).observe(stage);
+addEventListener('resize',()=>{size();if(reduce)draw()});
+document.fonts&&document.fonts.ready.then(()=>{size();if(reduce)draw()});
+if(reduce)draw();
 
 // ---------- the mission loop ----------
 function setPhase(i){phases.forEach((b,k)=>{b.classList.toggle('on',k===i);b.classList.toggle('done',k<i)})}

@@ -3,12 +3,13 @@
 const mf=window.__mf;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine=matchMedia('(pointer:fine)').matches;
+const mob=!fine||innerWidth<760;
 const lerp=(a,b,t)=>a+(b-a)*t;
 
 // ===== 1. Starfield (far depth layer, parallax with scroll) =====
 let stars=null;
 if(mf){
-  const n=innerWidth<700?900:2200,p=new Float32Array(n*3),s=new Float32Array(n);
+  const n=mob?650:2200,p=new Float32Array(n*3),s=new Float32Array(n);
   for(let i=0;i<n;i++){
     const r=16+Math.random()*30,th=Math.random()*6.283,ph=Math.acos(2*Math.random()-1);
     p[i*3]=r*Math.sin(ph)*Math.cos(th);p[i*3+1]=r*Math.sin(ph)*Math.sin(th);p[i*3+2]=r*Math.cos(ph)-10;s[i]=Math.random();
@@ -28,8 +29,8 @@ if(mf){
 }
 
 // ===== 2. Post-processing: bloom + chromatic aberration + grain + vignette + velocity warp =====
-let post=null,quality=1;
-if(mf){
+let post=null,quality=mob?0:1;
+if(mf&&!mob){
   const R=mf.renderer,size=new THREE.Vector2();
   const rtOpt={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,depthBuffer:false};
   const rtA=new THREE.WebGLRenderTarget(4,4,{...rtOpt,depthBuffer:true}),rtB=new THREE.WebGLRenderTarget(4,4,rtOpt),rtC=new THREE.WebGLRenderTarget(4,4,rtOpt);
@@ -103,6 +104,19 @@ if(mf){
   }
   mf.render=render;
   mf.renderer.autoClear=true;
+}else if(mf){
+  // Mobile / coarse pointers: keep smooth scroll-driven camera & stars without 5-pass offscreen blur shaders
+  let cp=0,camX=0,camY=0;
+  mf.render=function(tm){
+    if(!reduce){
+      const C=mf.camera,H=Math.max(1,document.body.scrollHeight-innerHeight),p=scrollY/H;
+      cp=lerp(cp,p,.08);
+      camX=lerp(camX,Math.sin(cp*6.283)*.6,.06);camY=lerp(camY,Math.cos(cp*4.7)*.3,.06);
+      C.position.set(camX,camY,7+Math.sin(cp*9.4)*.4);C.lookAt(0,0,0);
+      if(stars){stars.rotation.y=cp*1.4+tm*.01;stars.rotation.x=cp*.5;stars.material.uniforms.uT.value=tm}
+    }
+    mf.renderer.render(mf.scene,mf.camera);
+  };
 }
 
 // ===== 3. Click shockwave =====
@@ -168,6 +182,7 @@ const snd={on:false,ctx:null,master:null,wind:null,windG:null,last:0,sec:0,
     this.master.gain.linearRampToValueAtTime(on?.55:0,c.currentTime+(on?1.5:.4));
     btn.classList.toggle('on',on);btn.querySelector('b').textContent=on?'SOUND ON':'SOUND OFF';
     if(on)this.tone(523,.3,'sine',.06),this.tone(784,.3,'sine',.05,.1),this.tone(1047,.4,'sine',.05,.2);
+    if(on)startWind();
   }
 };
 window.__snd=snd;
@@ -175,13 +190,16 @@ const btn=document.createElement('button');btn.id='snd';btn.setAttribute('aria-l
 btn.innerHTML='<span class="eq"><i></i><i></i><i></i><i></i></span><b>SOUND OFF</b>';
 btn.onclick=()=>snd.set(!snd.on);document.body.append(btn);
 document.addEventListener('pointerover',e=>{if(snd.on&&e.target.closest('a,button:not(#snd),.cart,.pills span,input'))snd.hover()});
-(function loop(){
-  if(snd.on&&mf){
+let windRaf=0;
+function startWind(){
+  if(windRaf)return;
+  windRaf=requestAnimationFrame(function loop(){
+    if(!snd.on||!mf){windRaf=0;return}
     snd.windG.gain.value=lerp(snd.windG.gain.value,Math.min(.04,Math.abs(mf.vel)*.001),.15);
     if(mf.section!==snd.sec){snd.sec=mf.section;snd.section(snd.sec)}
-  }
-  requestAnimationFrame(loop);
-})();
+    windRaf=requestAnimationFrame(loop);
+  });
+}
 
 // ===== 5. Text scramble on headings + nav hover =====
 const GL='!<>-_\\/[]{}—=+*^?#01';
