@@ -478,36 +478,151 @@
     return (window.__ICONS && window.__ICONS[path]) || path;
   }
 
+  function faceplate(p) {
+    const c = p.color === '#e8e8e8' ? '#d4d4ce' : p.color;
+    switch (p.index) {
+      case 10: // Black Box: 6-spoke magnetic tape reel + log bars
+        return `<svg viewBox="0 0 96 68">
+          <circle cx="32" cy="34" r="24" fill="#1d1d1d" stroke="#454540" stroke-width="1.5"/>
+          <path d="M32 34 L41 19 A18 18 0 0 1 49 32 Z" fill="#ff5500"/>
+          <circle cx="32" cy="34" r="18" fill="none" stroke="#d8d7d1" stroke-width="4" stroke-dasharray="8 11"/>
+          <circle cx="32" cy="34" r="6" fill="#d8d7d1"/>
+          <rect x="64" y="16" width="24" height="5" rx="2" fill="#ff5500"/>
+          <rect x="64" y="26" width="20" height="4" rx="2" fill="#6b6b66"/>
+          <rect x="64" y="35" width="26" height="4" rx="2" fill="#464642"/>
+          <rect x="64" y="44" width="16" height="4" rx="2" fill="#ff5500" opacity=".6"/>
+        </svg>`;
+      case 9: // UPS Control: sine oscilloscope + reserve ring
+        return `<svg viewBox="0 0 96 68">
+          <circle cx="24" cy="34" r="16" fill="none" stroke="#282826" stroke-width="4"/>
+          <circle cx="24" cy="34" r="16" fill="none" stroke="${c}" stroke-width="4" stroke-dasharray="86 100" stroke-linecap="round" transform="rotate(-90 24 34)"/>
+          <text x="24" y="37" fill="#ebeae4" font-size="9" font-family="monospace" text-anchor="middle" font-weight="700">94%</text>
+          <path d="M46 34 Q54 14 62 34 T78 34 T94 34" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"/>
+          <line x1="46" y1="50" x2="90" y2="50" stroke="#2f2f2c" stroke-width="1"/>
+          <text x="46" y="59" fill="#8c8b85" font-size="7.5" font-family="monospace">230V · 50Hz</text>
+        </svg>`;
+      case 7: // RetroDeck OS: Nokia monochrome LCD + pixel snake
+        return `<svg viewBox="0 0 96 68">
+          <rect x="6" y="8" width="84" height="52" rx="6" fill="#94B07C"/>
+          <text x="48" y="20" fill="#172616" font-size="8" font-family="monospace" text-anchor="middle" font-weight="700">NOKIA 3310</text>
+          <rect x="18" y="30" width="8" height="8" rx="1.5" fill="#172616"/>
+          <rect x="28" y="30" width="8" height="8" rx="1.5" fill="#172616"/>
+          <rect x="38" y="30" width="8" height="8" rx="1.5" fill="#172616"/>
+          <rect x="38" y="40" width="8" height="8" rx="1.5" fill="#172616"/>
+          <rect x="66" y="40" width="7" height="7" rx="1.5" fill="#172616"/>
+          <line x1="14" y1="53" x2="82" y2="53" stroke="#172616" stroke-width="1" opacity=".4"/>
+        </svg>`;
+      case 8: // CyberDeck OS: shader grid + telemetry bars
+        return `<svg viewBox="0 0 96 68">
+          <rect x="8" y="10" width="80" height="48" rx="4" fill="#0d1417" stroke="${c}" stroke-opacity=".4"/>
+          <path d="M8 26 H88 M8 42 H88 M28 10 V58 M48 10 V58 M68 10 V58" stroke="${c}" stroke-opacity=".2" stroke-width="1"/>
+          <polyline points="12,46 26,30 40,38 56,18 72,32 84,22" fill="none" stroke="${c}" stroke-width="2"/>
+          <text x="14" y="21" fill="${c}" font-size="7.5" font-family="monospace">&gt;_ LAUNCHER</text>
+        </svg>`;
+      case 0: // Meta Box: 4-step pipeline + build block
+        return `<svg viewBox="0 0 96 68">
+          <circle cx="18" cy="22" r="5" fill="${c}"/><line x1="25" y1="22" x2="40" y2="22" stroke="#3c3c38" stroke-width="2"/>
+          <circle cx="46" cy="22" r="5" fill="${c}"/><line x1="53" y1="22" x2="68" y2="22" stroke="#3c3c38" stroke-width="2"/>
+          <circle cx="74" cy="22" r="5" fill="${c}" opacity=".45"/>
+          <rect x="14" y="35" width="68" height="20" rx="5" fill="#1e1e1d" stroke="${c}" stroke-opacity=".5"/>
+          <text x="48" y="48" fill="${c}" font-size="8" font-family="monospace" text-anchor="middle">BUILD → APK</text>
+        </svg>`;
+      case 2: // Mindhouse: 7-bar study EQ
+        return `<svg viewBox="0 0 96 68">
+          ${[20, 32, 24, 40, 28, 36, 46].map((h, idx) => `<rect x="${11 + idx * 11}" y="${54 - h}" width="7" height="${h}" rx="2" fill="${idx === 6 ? c : '#3d4c85'}"/>`).join('')}
+        </svg>`;
+      case 6: // Mindbook: markdown code block
+      case 5: // Mindbook Lite
+        return `<svg viewBox="0 0 96 68">
+          <rect x="10" y="12" width="76" height="44" rx="5" fill="#1d1e20" stroke="${c}" stroke-opacity=".45"/>
+          <rect x="16" y="19" width="32" height="4" rx="2" fill="${c}"/>
+          <rect x="16" y="28" width="58" height="3.5" rx="1.5" fill="#8c8b85"/>
+          <rect x="16" y="36" width="46" height="3.5" rx="1.5" fill="#5e5d58"/>
+          <rect x="16" y="44" width="24" height="3.5" rx="1.5" fill="${c}" opacity=".7"/>
+        </svg>`;
+      case 4: // FocusTabs: Pomodoro dial
+        return `<svg viewBox="0 0 96 68">
+          <circle cx="34" cy="34" r="20" fill="none" stroke="#282826" stroke-width="5"/>
+          <circle cx="34" cy="34" r="20" fill="none" stroke="${c}" stroke-width="5" stroke-dasharray="92 130" stroke-linecap="round" transform="rotate(-90 34 34)"/>
+          <text x="34" y="37" fill="#ebeae4" font-size="8.5" font-family="monospace" text-anchor="middle" font-weight="700">25:00</text>
+          <rect x="62" y="22" width="24" height="5" rx="2" fill="${c}"/>
+          <rect x="62" y="32" width="20" height="5" rx="2" fill="#444"/>
+          <rect x="62" y="42" width="16" height="5" rx="2" fill="#333"/>
+        </svg>`;
+      case 3: // Divergent AI: connected idea constellation
+        return `<svg viewBox="0 0 96 68">
+          <g stroke="${c}" stroke-opacity=".45" stroke-width="1.3">
+            <line x1="48" y1="34" x2="20" y2="18"/><line x1="48" y1="34" x2="76" y2="18"/>
+            <line x1="48" y1="34" x2="22" y2="52"/><line x1="48" y1="34" x2="74" y2="50"/>
+          </g>
+          <circle cx="20" cy="18" r="4" fill="#ebeae4"/><circle cx="76" cy="18" r="4" fill="${c}"/>
+          <circle cx="22" cy="52" r="4" fill="${c}"/><circle cx="74" cy="50" r="4" fill="#ebeae4"/>
+          <circle cx="48" cy="34" r="10" fill="${c}"/>
+          <text x="48" y="37" fill="#000" font-size="8" font-family="monospace" text-anchor="middle" font-weight="700">AI</text>
+        </svg>`;
+      default: // Neurodivergence: concentric calm rings
+        return `<svg viewBox="0 0 96 68">
+          <circle cx="48" cy="34" r="24" fill="none" stroke="${c}" stroke-opacity=".22" stroke-width="2"/>
+          <circle cx="48" cy="34" r="16" fill="none" stroke="${c}" stroke-opacity=".45" stroke-width="2"/>
+          <circle cx="48" cy="34" r="8" fill="${c}"/>
+        </svg>`;
+    }
+  }
+
   function renderGrid() {
     if (!grid) return;
     const items = curFilter === 'all' ? PRODS : PRODS.filter((p) => p.cat === curFilter);
     grid.innerHTML = '';
-    items.forEach((p) => {
+    items.forEach((p, idx) => {
       const card = document.createElement('article');
-      card.className = `module${p.featured ? ' featured' : ''}`;
+      const accent = p.color === '#e8e8e8' ? '#ffb21e' : p.color;
+      const rot = ((idx * 37) % 100) - 50;
+      card.className = `device${p.featured ? ' featured' : ''}`;
+      card.style.setProperty('--dev-accent', accent);
+      card.style.setProperty('--krot', `${rot}deg`);
       card.innerHTML = `
-        <div class="mod-head">
-          <img class="mod-ico" src="${iconSrc(p.icon)}" alt="${p.name}" loading="lazy">
-          <div class="mod-title">
-            <h3>${p.name}</h3>
-            <span>${p.tag}</span>
+        <div class="dev-top">
+          <div class="dev-screws">
+            <i class="screw-dot" aria-hidden="true"></i>
+            <div class="dev-grille" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
           </div>
-          <span class="mod-id">${p.id}</span>
+          <span class="dev-id">${p.id}</span>
         </div>
-        <p class="mod-desc">${p.desc}</p>
-        <div class="mod-acts">
-          <span class="key-well">
-            <button type="button" class="key" data-3d="${p.index}">
-              <i class="led"></i><span>View in 3D</span>
-            </button>
-          </span>
-          <span class="key-well">
-            <a class="key${p.featured ? ' solid' : ''}" href="${p.url}" target="_blank" rel="noopener">
-              <i class="led"></i><span>${p.cta}</span>
-            </a>
-          </span>
+
+        <div class="dev-bay" role="button" tabindex="0" aria-label="Inspect ${p.name} in 3D">
+          <div class="dev-face">${faceplate(p)}</div>
+          <div class="dev-readout">
+            <div class="dev-readout-top">
+              <img class="dev-ico" src="${iconSrc(p.icon)}" alt="${p.name}" loading="lazy">
+              <h3 class="dev-name">${p.name}</h3>
+            </div>
+            <div class="dev-tag">${p.tag}</div>
+            <div class="dev-sig"><i class="dev-led"></i><span>TAP OLED FOR 3D</span></div>
+          </div>
+        </div>
+
+        <p class="dev-desc">${p.desc}</p>
+
+        <div class="dev-ctrl">
+          <div class="dev-acts">
+            <span class="key-well">
+              <button type="button" class="key" data-3d="${p.index}">
+                <i class="led"></i><span>3D View</span>
+              </button>
+            </span>
+            <span class="key-well">
+              <a class="key${p.featured ? ' solid' : ''}" href="${p.url}" target="_blank" rel="noopener">
+                <i class="led"></i><span>${p.cta}</span>
+              </a>
+            </span>
+          </div>
+          <div class="dev-dial" aria-hidden="true">
+            <i class="knob"></i>
+            <i class="screw-dot"></i>
+          </div>
         </div>`;
-      card.querySelector('[data-3d]')?.addEventListener('click', () => {
+
+      const open3D = () => {
         if (window.__open3D) {
           window.__open3D({
             id: p.id,
@@ -520,6 +635,18 @@
             url: p.url,
             status: 'live',
           });
+        }
+      };
+      card.querySelector('[data-3d]')?.addEventListener('click', open3D);
+      const bay = card.querySelector('.dev-bay');
+      bay?.addEventListener('click', () => {
+        if (snd.on) snd.click('down');
+        open3D();
+      });
+      bay?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          open3D();
         }
       });
       grid.appendChild(card);
