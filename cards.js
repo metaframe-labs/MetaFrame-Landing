@@ -98,12 +98,13 @@ function fly(f,t,p){ // clone flies from rack rect to slot rect (or back)
   });
 }
 function boot(p){
+  const fast=innerWidth<=860;
   return new Promise(res=>{
     crt.classList.remove('flick');void crt.offsetWidth;crt.classList.add('flick');
     crtinfo.classList.remove('show');crtidle.classList.remove('show');
     crtlog.textContent='';crtlog.classList.add('show');
     const L=[`> scan ···· ${cid(p)} detected`,`> ${p.slug} · checksum ok · signature ok`,`> mounting /apps/${p.slug}`,`> boot complete — ready`];
-    if(reduce){crtlog.textContent=L.join('\n');return setTimeout(res,200)}
+    if(reduce||fast){crtlog.textContent=L.join('\n');return setTimeout(res,reduce?60:220)}
     let li=0;
     (function nl(){
       if(li>=L.length)return setTimeout(res,200);
@@ -145,22 +146,30 @@ async function ejectCur(){
   crtinfo.classList.remove('show');crtlog.classList.remove('show');
   const from=slotcart.getBoundingClientRect();
   slotcart.hidden=true;slotcart.innerHTML='';
-  if(!reduce)await fly(from,carts[i].getBoundingClientRect(),p);
+  const compact=innerWidth<=860;
+  if(!reduce&&!compact)await fly(from,carts[i].getBoundingClientRect(),p);
   carts[i].classList.remove('out');
   cur=-1;
+  updateNav();
 }
 async function insert(i){
   if(busy||i===cur)return;
+  const compact=innerWidth<=860;
   busy=true;deck.classList.add('busy');
   const p=PRODS[i];
   deck.style.setProperty('--c',p.color);
   if(cur>-1)await ejectCur();
   cur=i;carts[i].classList.add('out');
-  if(!reduce)await fly(carts[i].getBoundingClientRect(),slotRect(),p);
+  if(compact){
+    carts[i].scrollIntoView({behavior:reduce?'auto':'smooth',inline:'center',block:'nearest'});
+  }else if(!reduce){
+    await fly(carts[i].getBoundingClientRect(),slotRect(),p);
+  }
   slotcart.innerHTML='';slotcart.append(body(p));slotcart.hidden=false;
   slotcart.classList.remove('settle');void slotcart.offsetWidth;slotcart.classList.add('settle');
   tone(75,.28,'sine',.11);tone(150,.1,'square',.05);
   cunit.classList.remove('thud');void cunit.offsetWidth;cunit.classList.add('thud');
+  updateNav();
   await boot(p);
   showInfo(p);
   deck.classList.remove('busy');busy=false;
@@ -174,8 +183,30 @@ slotcart.onclick=()=>{
     crtinfo.innerHTML='';
     crtidle.classList.add('show');
     deck.classList.remove('busy');busy=false;
+    updateNav();
   });
 };
+
+// deck transport controls (prev / next buttons + swipe on CRT)
+const chin=cunit.querySelector('.chin');
+let navCnt=null;
+function updateNav(){if(navCnt)navCnt.textContent=cur>=0?`${String(cur+1).padStart(2,'0')} / ${PRODS.length}`:`-- / ${PRODS.length}`}
+if(chin){
+  const nav=document.createElement('div');nav.className='dnav';
+  nav.innerHTML='<button type="button" aria-label="previous cartridge">&#8249;</button><span class="dcnt">--</span><button type="button" aria-label="next cartridge">&#8250;</button>';
+  navCnt=nav.querySelector('.dcnt');updateNav();
+  const [prevB,nextB]=nav.querySelectorAll('button');
+  const step=d=>{const n=PRODS.length;insert(cur<0?0:(cur+d+n)%n)};
+  prevB.onclick=()=>step(-1);nextB.onclick=()=>step(1);
+  chin.insertBefore(nav,chin.querySelector('.sn'));
+}
+let sx=0,sy=0;
+crt.addEventListener('touchstart',e=>{if(e.touches.length===1){sx=e.touches[0].clientX;sy=e.touches[0].clientY}},{passive:true});
+crt.addEventListener('touchend',e=>{
+  if(!e.changedTouches.length)return;
+  const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+  if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.4){const n=PRODS.length;insert(cur<0?0:(cur+(dx<0?1:-1)+n)%n)}
+},{passive:true});
 
 // entrance + auto-boot the first cartridge when the deck scrolls into view
 const vio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');vio.unobserve(e.target)}}),{threshold:.15});
