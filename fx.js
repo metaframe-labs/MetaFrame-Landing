@@ -58,7 +58,7 @@ if(!window.THREE||!canvas){ // fallback: loop for lenis/progress only
   (function raf(t){lenis&&lenis.raf(t);prog.style.transform=`scaleX(${scrollY/Math.max(1,document.body.scrollHeight-innerHeight)})`;requestAnimationFrame(raf)})(0);
   return;
 }
-const N=mob?1400:7000;
+const N=mob?2000:7000;
 const renderer=new THREE.WebGLRenderer({canvas,antialias:false,alpha:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(mob?1:Math.min(devicePixelRatio,2));
 const scene=new THREE.Scene();
@@ -104,7 +104,7 @@ geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
 geo.setAttribute('seed',new THREE.BufferAttribute(seed,1));
 const mat=new THREE.ShaderMaterial({
   transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
-  uniforms:{uC1:{value:new THREE.Color('#ffb21e')},uC2:{value:new THREE.Color('#27e39a')},uPx:{value:renderer.getPixelRatio()},uA:{value:1},uT:{value:0}},
+  uniforms:{uC1:{value:new THREE.Color('#ffb21e')},uC2:{value:new THREE.Color('#27e39a')},uPx:{value:mob?1.35:renderer.getPixelRatio()},uA:{value:1},uT:{value:0}},
   vertexShader:`attribute float seed;uniform float uPx,uT;varying float vS;varying float vD;
     void main(){vS=seed;vec4 mv=modelViewMatrix*vec4(position,1.);vD=clamp((-mv.z-4.)/8.,0.,1.);
     gl_PointSize=(1.6+seed*2.2)*uPx*(7./-mv.z)*(1.+.25*sin(uT*2.+seed*40.));gl_Position=projectionMatrix*mv;}`,
@@ -126,12 +126,19 @@ function pickSection(){
 
 // --- sizing ---
 let aspect=1;
-function resize(){renderer.setSize(innerWidth,innerHeight,false);aspect=innerWidth/innerHeight;camera.aspect=aspect;camera.updateProjectionMatrix();mat.uniforms.uPx.value=renderer.getPixelRatio()}
+function resize(){renderer.setSize(innerWidth,innerHeight,false);aspect=innerWidth/innerHeight;camera.aspect=aspect;camera.updateProjectionMatrix();mat.uniforms.uPx.value=mob?1.35:renderer.getPixelRatio()}
 addEventListener('resize',resize);resize();
 
 // --- loop ---
-const mouseN={x:0,y:0},ms={x:0,y:0};
-addEventListener('pointermove',e=>{mouseN.x=e.clientX/innerWidth*2-1;mouseN.y=-(e.clientY/innerHeight*2-1)});
+const mouseN={x:99,y:99},ms={x:0,y:0};let ptrActive=false;
+if(fine){
+  addEventListener('pointermove',e=>{ptrActive=true;mouseN.x=e.clientX/innerWidth*2-1;mouseN.y=-(e.clientY/innerHeight*2-1)});
+  addEventListener('pointerleave',()=>{ptrActive=false;mouseN.x=99;mouseN.y=99});
+}else{
+  addEventListener('pointerdown',e=>{ptrActive=true;mouseN.x=e.clientX/innerWidth*2-1;mouseN.y=-(e.clientY/innerHeight*2-1)});
+  const clearPtr=()=>{ptrActive=false;mouseN.x=99;mouseN.y=99};
+  addEventListener('pointerup',clearPtr);addEventListener('pointercancel',clearPtr);
+}
 const halfH=Math.tan(25*Math.PI/180)*7;
 let last=scrollY,vel=0,clock=0,shift=0,scl=1,alpha=1,themeCheck=0;
 function frame(t){
@@ -152,11 +159,11 @@ function frame(t){
   const sT=target===0?(wide?1.15:.8):(wide?.85:.6);scl+=(sT-scl)*.04;
   const aT=target===0?1:.55;alpha+=(aT-alpha)*.05;mat.uniforms.uA.value=alpha;
   group.position.x=shift;group.position.y=wide?0:(target===0?-.4:0);group.scale.setScalar(scl);
-  ms.x+=(mouseN.x-ms.x)*.05;ms.y+=(mouseN.y-ms.y)*.05;
+  ms.x+=((ptrActive?mouseN.x:0)-ms.x)*.05;ms.y+=((ptrActive?mouseN.y:0)-ms.y)*.05;
   group.rotation.y+=((ms.x*.5+Math.sin(clock*.0003)*.25)-group.rotation.y)*.04+(target===0?0:dt*.15);
   group.rotation.x+=((-ms.y*.3)-group.rotation.x)*.04;
   group.rotation.z=target===3?Math.sin(clock*.0004)*.15:group.rotation.z*.95;
-  // particles -> target shape (+ curl-ish drift, mouse repulsion in group-local space)
+  // particles -> target shape (+ curl-ish drift, mouse repulsion only when pointer active)
   const A=shapes[target],ease=1-Math.pow(.0009,dt),
     mxw=(mouseN.x*halfH*aspect-shift)/scl,myw=(mouseN.y*halfH)/scl,
     warp=Math.min(1.6,Math.abs(vel)*.02),tm=clock*.001;
@@ -169,16 +176,18 @@ function frame(t){
     // stagger: each particle follows at its own pace for organic morph
     const e=ease*(.35+s*.65);
     let px=pos[i3]+(ax-pos[i3])*e,py=pos[i3+1]+(ay-pos[i3+1])*e,pz=pos[i3+2]+(az-pos[i3+2])*e;
-    const dx=px-mxw,dy=py-myw,d2=dx*dx+dy*dy;
-    const R=.9+mf.pulse*9;
-    if(d2<R){const f=(1-d2/R)*(.16+mf.pulse*.7)/Math.sqrt(d2+.01);px+=dx*f;py+=dy*f;pz+=(s-.5)*f*(.6+mf.pulse*4)}
+    if(ptrActive){
+      const dx=px-mxw,dy=py-myw,d2=dx*dx+dy*dy;
+      const R=.9+mf.pulse*9;
+      if(d2<R){const f=(1-d2/R)*(.16+mf.pulse*.7)/Math.sqrt(d2+.01);px+=dx*f;py+=dy*f;pz+=(s-.5)*f*(.6+mf.pulse*4)}
+    }
     pos[i3]=px;pos[i3+1]=py;pos[i3+2]=pz;
   }
   geo.attributes.position.needsUpdate=true;
   mat.uniforms.uT.value=tm;
   // theme colour follows the easter egg (throttled: avoid getComputedStyle every frame)
   if((themeCheck++&31)===0){const g=getComputedStyle(document.body).getPropertyValue('--gold').trim();if(g&&mat.uniforms.uC1.value.getStyle()!==g)mat.uniforms.uC1.value.set(g);}
-  mf.pulse*=.93;mf.vel=vel;mf.section=target;mf.mouse.x=mouseN.x;mf.mouse.y=mouseN.y;
+  mf.pulse*=.93;mf.vel=vel;mf.section=target;mf.mouse.x=ptrActive?mouseN.x:0;mf.mouse.y=ptrActive?mouseN.y:0;
   if(mf.render)mf.render(tm);else renderer.render(scene,camera);
 }
 requestAnimationFrame(frame);
