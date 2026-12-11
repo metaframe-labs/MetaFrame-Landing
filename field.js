@@ -134,6 +134,22 @@
       cta: 'Google Play',
     },
   ];
+  window.__PRODS = PRODS;
+  window.__openProduct3D = (p) => {
+    if (window.__open3D && p) {
+      window.__open3D({
+        id: p.id,
+        index: p.index,
+        name: p.name,
+        tag: p.tag,
+        desc: p.desc,
+        color: p.color,
+        icon: p.icon,
+        url: p.url,
+        status: 'live',
+      });
+    }
+  };
 
   // ---------- Teenage Engineering OP-1 / Pocket Operator WebAudio Synth ----------
   const snd = {
@@ -611,6 +627,11 @@
               </button>
             </span>
             <span class="key-well">
+              <button type="button" class="key" data-tv="${p.id}" title="Watch on Broadcast CRT">
+                <i class="led"></i><span>TV</span>
+              </button>
+            </span>
+            <span class="key-well">
               <a class="key${p.featured ? ' solid' : ''}" href="${p.url}" target="_blank" rel="noopener">
                 <i class="led"></i><span>${p.cta}</span>
               </a>
@@ -622,22 +643,11 @@
           </div>
         </div>`;
 
-      const open3D = () => {
-        if (window.__open3D) {
-          window.__open3D({
-            id: p.id,
-            index: p.index,
-            name: p.name,
-            tag: p.tag,
-            desc: p.desc,
-            color: p.color,
-            icon: p.icon,
-            url: p.url,
-            status: 'live',
-          });
-        }
-      };
+      const open3D = () => window.__openProduct3D(p);
       card.querySelector('[data-3d]')?.addEventListener('click', open3D);
+      card.querySelector('[data-tv]')?.addEventListener('click', () => {
+        if (window.__tuneTV) window.__tuneTV(p.id, true);
+      });
       const bay = card.querySelector('.dev-bay');
       bay?.addEventListener('click', () => {
         if (snd.on) snd.click('down');

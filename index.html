@@ -155,6 +155,9 @@
       </a>
       <nav class="nav-actions" aria-label="Primary">
         <span class="key-well">
+          <a class="key" href="#broadcast"><i class="led"></i><span>TV</span></a>
+        </span>
+        <span class="key-well">
           <a class="key" href="#catalog"><i class="led"></i><span>Catalog</span></a>
         </span>
         <span class="key-well">
@@ -263,6 +266,176 @@
       </aside>
     </section>
 
+    <section class="section" id="broadcast" aria-label="MetaFrame Broadcast CRT Monitor">
+      <div class="section-head">
+        <div>
+          <h2>Broadcast monitor</h2>
+          <p>11-channel field CRT unit. Tune any channel to preview product reels, test signals, and live device telemetry.</p>
+        </div>
+        <div class="tv-head-meta">
+          <span class="unit-stamp">MF-TV // PVM-11 · RGB PAL/NTSC</span>
+        </div>
+      </div>
+
+      <div class="tv-unit" id="tvUnit" data-power="on" data-scan="on">
+        <!-- Recessed CRT Tube Bay -->
+        <div class="tv-crt-shell">
+          <div class="tv-crt-top">
+            <div class="dev-screws" aria-hidden="true">
+              <i class="screw-dot"></i>
+              <i class="screw-dot"></i>
+            </div>
+            <span class="tv-badge">TRINITRON FIELD MONITOR · 16:9</span>
+            <div class="tv-tally">
+              <i class="tally-led" aria-hidden="true"></i>
+              <span id="tvTallyText">ON AIR</span>
+            </div>
+          </div>
+
+          <div class="tv-bezel">
+            <div class="tv-screen" id="tvScreen">
+              <!-- Live 60FPS Signal Test Card / Fallback Canvas -->
+              <canvas class="tv-canvas" id="tvCanvas"></canvas>
+
+              <!-- YouTube Broadcast Layer -->
+              <div class="tv-embed-wrap" id="tvEmbedWrap" hidden>
+                <iframe
+                  id="tvIframe"
+                  title="MetaFrame Labs Product Broadcast"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowfullscreen
+                ></iframe>
+              </div>
+
+              <!-- Static Snow Transition Canvas -->
+              <canvas class="tv-static" id="tvStatic" aria-hidden="true"></canvas>
+
+              <!-- CRT Scanlines, Aperture Grille, Vignette & Curved Glass Glare -->
+              <div class="tv-scanlines" aria-hidden="true"></div>
+              <div class="tv-glass" aria-hidden="true"></div>
+
+              <!-- Phosphor Power-off Horizontal Beam Collapse -->
+              <div class="tv-off-beam" aria-hidden="true"></div>
+
+              <!-- On-Screen Display (OSD) -->
+              <div class="tv-osd" id="tvOsd" aria-live="polite">
+                <span class="tv-osd-ch" id="tvOsdCh">CH 01</span>
+                <span class="tv-osd-name" id="tvOsdName">BLACK BOX · MF-11</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="tv-crt-foot">
+            <span class="tv-model-plate">METAFRAME LABS · STOCKHOLM/FIELD SPEC · S/N 2026-TV</span>
+            <div class="dev-screws" aria-hidden="true">
+              <i class="screw-dot"></i>
+              <i class="screw-dot"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right-Side Teenage Engineering Control Deck -->
+        <aside class="tv-deck" aria-label="CRT TV Controls">
+          <div class="tv-deck-head">
+            <div class="grille" aria-hidden="true">
+              <i></i><i></i><i></i><i></i><i></i><i></i>
+              <i></i><i></i><i></i><i></i><i></i><i></i>
+              <i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <span class="unit-stamp">TUNER // DECK-B</span>
+          </div>
+
+          <!-- Mini OLED Telemetry Strip -->
+          <div class="tv-oled">
+            <div class="tv-oled-row">
+              <span class="tv-oled-ch" id="tvOledCh">CH 01</span>
+              <span class="tv-oled-id" id="tvOledId">MF-11</span>
+            </div>
+            <div class="tv-oled-title" id="tvOledTitle">Black Box</div>
+            <div class="tv-oled-sub" id="tvOledSub">TEST SIGNAL · LINK READY</div>
+          </div>
+
+          <!-- Rotary Encoder + Step Buttons -->
+          <div class="tv-tuner-row">
+            <button
+              type="button"
+              class="tv-encoder"
+              id="tvDial"
+              aria-label="Channel rotary dial, click or scroll to switch channel"
+              title="Click or scroll to tune channels"
+            >
+              <span class="tv-encoder-ring"></span>
+              <span class="tv-encoder-cap">
+                <i class="tv-encoder-notch"></i>
+              </span>
+              <span class="tv-encoder-lbl">CH TUNER</span>
+            </button>
+
+            <div class="tv-step-col">
+              <div class="tv-step-pair">
+                <span class="key-well">
+                  <button type="button" class="key" id="tvPrev" aria-label="Previous channel">
+                    <i class="led"></i><span>CH -</span>
+                  </button>
+                </span>
+                <span class="key-well">
+                  <button type="button" class="key" id="tvNext" aria-label="Next channel">
+                    <i class="led"></i><span>CH +</span>
+                  </button>
+                </span>
+              </div>
+              <div class="tv-step-pair">
+                <span class="key-well">
+                  <button type="button" class="key latched" id="tvPower" aria-pressed="true">
+                    <i class="led"></i><span class="lbl">PWR</span>
+                  </button>
+                </span>
+                <span class="key-well">
+                  <button type="button" class="key latched" id="tvScan" aria-pressed="true">
+                    <i class="led"></i><span class="lbl">SCAN</span>
+                  </button>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 11-Channel Tactile Matrix -->
+          <div class="tv-matrix-wrap">
+            <div class="tv-matrix-label">
+              <span>CHANNEL MATRIX</span>
+              <span id="tvMatrixCount">11 CH</span>
+            </div>
+            <div class="tv-matrix" id="tvMatrix" role="group" aria-label="TV channels 01 to 11"></div>
+          </div>
+
+          <!-- Bottom Action Keys -->
+          <div class="tv-deck-foot">
+            <span class="key-well">
+              <button type="button" class="key" id="tvMute" aria-pressed="false">
+                <i class="led"></i><span class="lbl">MUTE</span>
+              </button>
+            </span>
+            <span class="key-well">
+              <button type="button" class="key" id="tvInspect3D">
+                <i class="led"></i><span>3D UNIT</span>
+              </button>
+            </span>
+            <span class="key-well">
+              <a
+                class="key solid"
+                id="tvYtLink"
+                href="https://www.youtube.com/@MetaFrameLabs"
+                target="_blank"
+                rel="noopener"
+              >
+                <i class="led"></i><span class="lbl">YOUTUBE</span>
+              </a>
+            </span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
     <section class="section" id="catalog">
       <div class="section-head">
         <div>
@@ -322,5 +495,6 @@
   <script src="icons-data.js"></script>
   <script src="phone.js"></script>
   <script src="field.js"></script>
+  <script src="tv.js"></script>
 </body>
 </html>
