@@ -319,6 +319,7 @@ function note(c,i,t,md){
 }
 function drawScreen(i,t){
   const c=sCtx,col=i.color,dark=lum(col)<.55,hc=dark?'#fff':'#000';
+  c.setTransform(2,0,0,2,0,0);
   c.clearRect(0,0,SW,SH);c.save();rrect(c,0,0,SW,SH,66);c.clip();
   c.fillStyle=BG;c.fillRect(0,0,SW,SH);
   // coloured header
@@ -340,27 +341,8 @@ function drawScreen(i,t){
   c.globalAlpha=1;
   // app content
   c.save();c.beginPath();c.rect(0,240,SW,SH-240);c.clip();(UI[i.index]||UI[0])(c,i,t);c.restore();
-  // Android bottom navigation dock + gesture pill
-  const dockCol=col==='#e8e8e8'?'#6a5cff':col;
-  card(c,44,988,424,58,24,'#ffffff');
-  c.strokeStyle='rgba(20,20,32,0.08)';c.lineWidth=1.5;rrect(c,44,988,424,58,24);c.stroke();
-  c.save();c.globalAlpha=.14;c.fillStyle=dockCol;rrect(c,64,997,86,40,18);c.fill();c.restore();
-  c.lineCap='round';c.lineJoin='round';
-  // Tab 0: Home (active)
-  c.strokeStyle=dockCol;c.lineWidth=2.6;
-  c.beginPath();c.moveTo(95,1016);c.lineTo(107,1005);c.lineTo(119,1016);c.moveTo(98,1014);c.lineTo(98,1027);c.lineTo(116,1027);c.lineTo(116,1014);c.stroke();
-  // Tab 1: Modules grid
-  c.fillStyle='rgba(20,20,36,0.34)';
-  [[196,1007],[209,1007],[196,1020],[209,1020]].forEach(([gx,gy])=>{rrect(c,gx,gy,9,9,2.5);c.fill()});
-  // Tab 2: Live telemetry wave
-  c.strokeStyle='rgba(20,20,36,0.36)';c.lineWidth=2.4;
-  c.beginPath();c.moveTo(293,1018);c.lineTo(300,1018);c.lineTo(304,1008);c.lineTo(310,1026);c.lineTo(314,1018);c.lineTo(321,1018);c.stroke();
-  // Tab 3: Sliders / settings
-  c.beginPath();c.moveTo(395,1011);c.lineTo(419,1011);c.moveTo(395,1023);c.lineTo(419,1023);c.stroke();
-  c.fillStyle='rgba(20,20,36,0.45)';
-  c.beginPath();c.arc(403,1011,3.5,0,6.283);c.arc(412,1023,3.5,0,6.283);c.fill();
   // Android bottom gesture handle
-  c.fillStyle='rgba(20,20,32,0.32)';rrect(c,SW/2-72,1065,144,6,3);c.fill();
+  c.fillStyle='rgba(20,20,32,0.34)';rrect(c,SW/2-78,1054,156,6,3);c.fill();
   c.restore();
 }
 function drawBack(i){
@@ -558,9 +540,9 @@ function build(){
   const earpiece=new THREE.Mesh(new THREE.BoxGeometry(.44,.025,.01),new THREE.MeshStandardMaterial({color:0x222326,metalness:.6,roughness:.5}));
   earpiece.position.set(0,2.14,.162);phone.add(earpiece);
 
-  // Front screen (live canvas texture, created synchronously so it is never empty)
-  sCv=document.createElement('canvas');sCv.width=SW;sCv.height=SH;sCtx=sCv.getContext('2d');
-  sTex=setSRGB(new THREE.CanvasTexture(sCv));sTex.anisotropy=8;
+  // Front screen (2x Retina live canvas texture, created synchronously so it is never empty)
+  sCv=document.createElement('canvas');sCv.width=SW*2;sCv.height=SH*2;sCtx=sCv.getContext('2d');
+  sTex=setSRGB(new THREE.CanvasTexture(sCv));sTex.anisotropy=Math.min(16,renderer.capabilities.getMaxAnisotropy()||8);
   screenMat=new THREE.MeshBasicMaterial({map:sTex,transparent:true,alphaTest:.02,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
   const sh=1.98*SH/SW;
   const screen=new THREE.Mesh(new THREE.PlaneGeometry(1.98,sh),screenMat);screen.position.z=.164;phone.add(screen);
@@ -617,7 +599,7 @@ function build(){
   const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.BufferAttribute(p,3));
   ring=new THREE.Points(rg,new THREE.PointsMaterial({size:.035,transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false}));scene.add(ring);
 
-  size=()=>{const w=innerWidth,h=innerHeight,m=w<800;renderer.setPixelRatio(Math.min(devicePixelRatio,m?1.5:2));renderer.setSize(w,h,false);camera.aspect=w/h;
+  size=()=>{const w=innerWidth,h=innerHeight,m=w<800;renderer.setPixelRatio(Math.min(devicePixelRatio,m?2.5:2));renderer.setSize(w,h,false);camera.aspect=w/h;
     const z=m?15.2:10.5;
     camera.position.set(0,0,z);camera.lookAt(0,0,0);camera.updateProjectionMatrix();
     // mobile: the info panel sits at the bottom, lift the phone so it never covers the text
@@ -662,7 +644,7 @@ function frame(now){
   if(dialGrp)dialGrp.rotation.y=rotY*1.6+rotX*1.2;
   glareTex.offset.x=clamp(-Math.sin(phone.rotation.y)*.3,-.3,.3);glareTex.offset.y=clamp(phone.rotation.x*.2,-.3,.3);
   ring.rotation.y=now*.0002;ring.position.y=phone.position.y;
-  if((fr++&1)===0){drawScreen(info,el);sTex.needsUpdate=true}
+  if((fr++%3)===0){drawScreen(info,el);sTex.needsUpdate=true}
   renderer.render(scene,camera);
 }
 

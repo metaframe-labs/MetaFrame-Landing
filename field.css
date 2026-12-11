@@ -869,8 +869,8 @@ main {
   padding-top: 4px;
 }
 
-.tv-deck-foot .key-well:last-child,
-.tv-deck-foot .key-well:last-child .key {
+.tv-deck-foot .key-well,
+.tv-deck-foot .key {
   width: 100%;
   justify-content: center;
 }
