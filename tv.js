@@ -6,7 +6,7 @@
   // Map each product ID to its YouTube URL or video ID (watch, shorts, or youtu.be).
   // Leave empty string while pending to render the live TE broadcast test signal.
   const YT_LINKS = {
-    'MF-12': 'https://www.youtube.com/watch?v=Z_qdSRnxIdU', // Pocket Synthizer
+    'MF-12': 'https://www.youtube.com/watch?v=Z_qdSRnxIdU', // Pocket Synthesizer
     'MF-11': 'https://www.youtube.com/watch?v=qPY4rtgYUDM', // Black Box
     'MF-10': 'https://www.youtube.com/watch?v=pODV-nwzfcM', // UPS Control
     'MF-08': 'https://www.youtube.com/watch?v=IPnfUwFYKro', // RetroDeck OS

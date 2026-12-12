@@ -18,7 +18,7 @@ const PRODS=[
   ['CyberDeck OS','First Programmable Launcher','#00f0ff','CyberDeck','cyberdeck','The first mobile programmable launcher — live TSX/XML widget studio, autonomous coding agent, 60FPS WebGL hyper-shaders, terminal telemetry and procedural synth.','https://play.google.com/store/apps/details?id=com.metaframe.cyberdeck','live'],
   ['UPS Control','Power Monitor & AI Telemetry','#00E5FF','UPSControl','upscontrol','Real-time UPS battery, AC voltage and load monitor with outage alerts, event timeline and 9-provider BYOK AI diagnostics.','https://play.google.com/store/apps/details?id=com.metaframe.upscore','live'],
   ['Black Box','Offline Notification Archive','#FF5500','BlackBox','blackbox','Zero-internet local notification black box — captures auto-cleared alerts, searches history, and protects privacy in an industrial OLED shell.','https://play.google.com/store/apps/details?id=com.metaframe.blackbox','live'],
-  ['Pocket Synthizer','Offline Polyphonic Synth','#F2501A','PocketSynthizer','pocketsynth','100% offline OP-1 hardware-styled synth — 1-bit OLED oscilloscope, resonant LP/HP filter, ADSR, LFO, echo, step arpeggiator and 44.1kHz WAV tape export.','https://play.google.com/store/apps/details?id=com.metaframe.pocketsynth','live']
+  ['Pocket Synthesizer','Offline Polyphonic Synth','#F2501A','PocketSynthizer','pocketsynth','100% offline OP-1 hardware-styled synth — 1-bit OLED oscilloscope, resonant LP/HP filter, ADSR, LFO, echo, step arpeggiator and 44.1kHz WAV tape export.','https://play.google.com/store/apps/details?id=com.metaframe.pocketsynth','live']
 ].map((p,i)=>({name:p[0],tag:p[1],color:p[2],icon:p[3],slug:p[4],desc:p[5],url:p[6],status:p[7]||'live',i}));
 const cid=p=>`MF-${String(p.i+1).padStart(2,'0')}`;
 

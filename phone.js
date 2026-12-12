@@ -88,7 +88,7 @@ const UI=[
   (c,i,t)=>upscontrol(c,i,t),
   // 10 Black Box: Teenage Engineering offline notification archive
   (c,i,t)=>blackbox(c,i,t),
-  // 11 Pocket Synthizer: OP-1 putty synth with 1-bit OLED scope & encoders
+  // 11 Pocket Synthesizer: OP-1 putty synth with 1-bit OLED scope & encoders
   (c,i,t)=>pocketsynth(c,i,t)
 ];
 function retrodeck(c,i,t){
@@ -316,7 +316,7 @@ function pocketsynth(c,i,t){
   // Header LED + title + preset caps
   c.fillStyle='#FF4B1F';c.globalAlpha=.55+.45*Math.sin(t*6);c.beginPath();c.arc(64,292,6,0,6.283);c.fill();c.globalAlpha=1;
   T(c,'pocket',80,298,16,ink,'700','left','"Space Grotesk",sans-serif');
-  T(c,'synthizer',142,298,14,or,'700','left','"JetBrains Mono",monospace');
+  T(c,'synthesizer',142,298,12.5,or,'700','left','"JetBrains Mono",monospace');
   ['A','1','2','3','4'].forEach((lbl,k)=>{
     const kx=318+k*29;
     c.fillStyle='#D8D7CB';rrect(c,kx,279,24,24,4);c.fill();
@@ -327,7 +327,7 @@ function pocketsynth(c,i,t){
   // 1-bit OLED Display Bezel
   card(c,52,324,408,214,12,'#0A0A09');
   card(c,58,330,396,202,8,oled);
-  T(c,'pocket synthizer',74,354,12,phos,'700','left','"JetBrains Mono",monospace');
+  T(c,'pocket synthesizer',74,354,12,phos,'700','left','"JetBrains Mono",monospace');
   const noteIdx=Math.floor(t*1.6)%4,notes=['c4 262hz','e4 330hz','g4 392hz','b4 494hz'];
   T(c,notes[noteIdx],438,354,12,phos,'700','right','"JetBrains Mono",monospace');
   // Animated pixel oscilloscope
