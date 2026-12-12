@@ -44,6 +44,10 @@
   const powerBtn = document.getElementById('tvPower');
   const scanBtn = document.getElementById('tvScan');
   const muteBtn = document.getElementById('tvMute');
+  const volDownBtn = document.getElementById('tvVolDown');
+  const volUpBtn = document.getElementById('tvVolUp');
+  const volBarsEl = document.getElementById('tvVolBars');
+  const volValEl = document.getElementById('tvVolVal');
   const inspectBtn = document.getElementById('tvInspect3D');
   const ytLinkEl = document.getElementById('tvYtLink');
   const matrixEl = document.getElementById('tvMatrix');
@@ -59,6 +63,8 @@
   let powerOn = true;
   let scanOn = true;
   let muted = false;
+  let volume = 80;
+  let loadedYtId = '';
   let userInteracted = false;
   let inView = true;
   let osdTimer = 0;
@@ -95,7 +101,8 @@
 
   function playStaticBurst() {
     const s = window.__snd;
-    if (!s || !s.on || muted || !s.ctx || !s.noiseBuf) return;
+    const gainScale = muted ? 0 : volume / 100;
+    if (!s || !s.on || gainScale <= 0 || !s.ctx || !s.noiseBuf) return;
     if (s.ctx.state === 'suspended') s.ctx.resume();
     const c = s.ctx;
     const t = c.currentTime;
@@ -106,7 +113,7 @@
     bp.frequency.value = 1850;
     bp.Q.value = 0.85;
     const g = c.createGain();
-    g.gain.setValueAtTime(0.055, t);
+    g.gain.setValueAtTime(0.055 * gainScale, t);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.19);
     src.connect(bp).connect(g).connect(c.destination);
     src.start(t);
@@ -115,8 +122,9 @@
 
   function playSwitchTone(freq) {
     const s = window.__snd;
-    if (!s || !s.on || muted) return;
-    s.tone(freq, 0.05, 'triangle', 0.045);
+    const gainScale = muted ? 0 : volume / 100;
+    if (!s || !s.on || gainScale <= 0) return;
+    s.tone(freq, 0.05, 'triangle', 0.045 * gainScale);
   }
 
   function showOsd(chLabel, nameLabel) {
@@ -196,17 +204,50 @@
     });
   }
 
+  const volPips = [];
+  if (volBarsEl) {
+    for (let i = 0; i < 10; i++) {
+      const pip = document.createElement('span');
+      pip.className = 'tv-vol-pip';
+      volBarsEl.appendChild(pip);
+      volPips.push(pip);
+    }
+  }
+
+  function postYT(func, args = []) {
+    if (!iframe || !iframe.contentWindow) return;
+    iframe.contentWindow.postMessage(
+      JSON.stringify({ event: 'command', func, args }),
+      '*',
+    );
+  }
+
+  function syncYouTubeAudio() {
+    postYT('setVolume', [volume]);
+    postYT(muted || volume === 0 ? 'mute' : 'unMute');
+  }
+
+  iframe?.addEventListener('load', () => {
+    if (loadedYtId) syncYouTubeAudio();
+  });
+
   function updateEmbed(entry) {
     if (!embedWrap || !iframe) return;
     const ytId = parseYouTubeId(entry.ytRaw);
     if (!powerOn || !ytId) {
+      loadedYtId = '';
       embedWrap.hidden = true;
       if (iframe.getAttribute('src')) iframe.removeAttribute('src');
       return;
     }
-    const nextSrc = `https://www.youtube-nocookie.com/embed/${ytId}?autoplay=${userInteracted ? 1 : 0}&rel=0&modestbranding=1&playsinline=1&mute=${muted ? 1 : 0}`;
     embedWrap.hidden = false;
-    if (iframe.getAttribute('src') !== nextSrc) iframe.setAttribute('src', nextSrc);
+    if (loadedYtId !== ytId) {
+      loadedYtId = ytId;
+      const nextSrc = `https://www.youtube-nocookie.com/embed/${ytId}?autoplay=${userInteracted ? 1 : 0}&rel=0&modestbranding=1&playsinline=1&enablejsapi=1&mute=${muted || volume === 0 ? 1 : 0}`;
+      iframe.setAttribute('src', nextSrc);
+    } else {
+      syncYouTubeAudio();
+    }
   }
 
   function renderDeck() {
@@ -240,10 +281,19 @@
       scanBtn.setAttribute('aria-pressed', String(scanOn));
     }
     if (muteBtn) {
-      muteBtn.classList.toggle('latched', muted);
-      muteBtn.setAttribute('aria-pressed', String(muted));
-      muteBtn.querySelector('.lbl').textContent = muted ? 'MUTED' : 'MUTE';
+      const isMuted = muted || volume === 0;
+      muteBtn.classList.toggle('latched', isMuted);
+      muteBtn.setAttribute('aria-pressed', String(isMuted));
+      muteBtn.querySelector('.lbl').textContent = isMuted ? 'MUTED' : 'MUTE';
     }
+    if (volValEl) {
+      volValEl.textContent = muted ? 'MUTE' : `${volume}%`;
+    }
+    volValEl?.parentElement?.classList.toggle('muted', muted || volume === 0);
+    const activePips = muted ? 0 : Math.round(volume / 10);
+    volPips.forEach((pip, idx) => pip.classList.toggle('on', idx < activePips));
+    if (volDownBtn) volDownBtn.disabled = volume <= 0 && !muted;
+    if (volUpBtn) volUpBtn.disabled = volume >= 100 && !muted;
     if (ytLinkEl) {
       ytLinkEl.href = ytId ? `https://www.youtube.com/watch?v=${ytId}` : CHANNEL_FALLBACK;
       ytLinkEl.querySelector('.lbl').textContent = ytId ? 'WATCH YT' : '@METAFRAME';
@@ -501,10 +551,24 @@
 
   muteBtn?.addEventListener('click', () => {
     muted = !muted;
+    if (!muted && volume === 0) volume = 30;
     playSwitchTone(420);
     renderDeck();
-    if (powerOn) showOsd('AUDIO', muted ? 'MUTED' : 'MONITOR ON');
+    if (powerOn) showOsd('AUDIO', muted ? 'MUTED' : `VOL ${volume}%`);
   });
+
+  function stepVolume(delta) {
+    const next = Math.max(0, Math.min(100, volume + delta));
+    if (delta > 0 && muted) muted = false;
+    volume = next;
+    if (volume === 0) muted = true;
+    playSwitchTone(420 + volume * 3);
+    renderDeck();
+    if (powerOn) showOsd('VOLUME', muted ? 'MUTED' : `${volume}%`);
+  }
+
+  volDownBtn?.addEventListener('click', () => stepVolume(-10));
+  volUpBtn?.addEventListener('click', () => stepVolume(10));
 
   inspectBtn?.addEventListener('click', () => {
     const p = channels[activeIdx].prod;
@@ -518,6 +582,12 @@
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
       tuneTo(activeIdx - 1);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      stepVolume(10);
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      stepVolume(-10);
     }
   });
 

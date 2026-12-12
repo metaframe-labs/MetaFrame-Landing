@@ -862,6 +862,67 @@ main {
   border-color: var(--orange);
 }
 
+.tv-vol-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.tv-vol-row .key {
+  padding: 7px 10px;
+  font-size: 10px;
+}
+
+.tv-vol-meter {
+  background: var(--oled);
+  border: 1px solid var(--bevel);
+  border-radius: 8px;
+  padding: 7px 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tv-vol-bars {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex: 1;
+}
+
+.tv-vol-pip {
+  height: 9px;
+  flex: 1;
+  border-radius: 2px;
+  background: #272925;
+  transition: background 0.12s ease, box-shadow 0.12s ease;
+}
+
+.tv-vol-pip.on {
+  background: var(--orange);
+  box-shadow: 0 0 6px rgba(255, 85, 0, 0.5);
+}
+
+.tv-vol-meter.muted .tv-vol-pip.on,
+.tv-unit[data-power="off"] .tv-vol-pip.on {
+  background: #4e514a;
+  box-shadow: none;
+}
+
+.tv-vol-val {
+  font: 700 9.5px/1 'JetBrains Mono', monospace;
+  color: var(--oled-text);
+  min-width: 30px;
+  text-align: right;
+}
+
+.tv-vol-meter.muted .tv-vol-val {
+  color: var(--oled-dim);
+}
+
 .tv-deck-foot {
   display: grid;
   grid-template-columns: auto auto 1fr;
