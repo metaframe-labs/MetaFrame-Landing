@@ -310,17 +310,17 @@ function blackbox(c,i,t){
   },52);
 }
 function pocketsynth(c,i,t){
-  const or='#F2501A',oled='#050605',phos='#E6EFE0',dim='#6E7A69',ink='#1D1E1B';
-  // Putty hardware chassis
-  card(c,36,256,440,750,30,'#B9B9AE');
+  const or='#F2501A',oled='#060605',phos='#F0EDE4',dim='#7A7469',ink='#1F1B17';
+  // Warm putty hardware chassis
+  card(c,36,256,440,750,30,'#DDD1BE');
   // Header LED + title + preset caps
   c.fillStyle='#FF4B1F';c.globalAlpha=.55+.45*Math.sin(t*6);c.beginPath();c.arc(64,292,6,0,6.283);c.fill();c.globalAlpha=1;
-  T(c,'pocket',80,298,16,ink,'700','left','"Space Grotesk",sans-serif');
-  T(c,'synthesizer',142,298,12.5,or,'700','left','"JetBrains Mono",monospace');
+  T(c,'pocket',80,298,15.5,ink,'700','left','"Space Grotesk",sans-serif');
+  T(c,'synthesizer',140,298,11,or,'700','left','"JetBrains Mono",monospace');
   ['A','1','2','3','4'].forEach((lbl,k)=>{
     const kx=318+k*29;
-    c.fillStyle='#D8D7CB';rrect(c,kx,279,24,24,4);c.fill();
-    c.strokeStyle='#2A2A26';c.lineWidth=1.2;c.stroke();
+    c.fillStyle='#ECE4D6';rrect(c,kx,279,24,24,4);c.fill();
+    c.strokeStyle='#2E2923';c.lineWidth=1.2;c.stroke();
     T(c,lbl,kx+12,295,11,k===1?or:ink,'700','center','"JetBrains Mono",monospace');
   });
 
@@ -348,29 +348,29 @@ function pocketsynth(c,i,t){
   T(c,'lp 1.8k  q3.1  rev 40  drv 25',74,524,11,dim,'600','left','"JetBrains Mono",monospace');
 
   // 4 OP-1 Encoders
-  [['cutoff','#2F5BE0',0.62],['reso','#2FA66A',0.35],['reverb','#E9E8E0',0.4],['drive',or,0.25]].forEach(([lbl,col,val],k)=>{
+  [['cutoff','#2F5BE0',0.62],['reso','#2FA66A',0.35],['reverb','#F2ECE0',0.4],['drive',or,0.25]].forEach(([lbl,col,val],k)=>{
     const kx=102+k*102,ky=604;
-    c.fillStyle='#1B1C19';c.beginPath();c.arc(kx,ky,34,0,6.283);c.fill();
+    c.fillStyle='#1C1916';c.beginPath();c.arc(kx,ky,34,0,6.283);c.fill();
     c.fillStyle=col;c.beginPath();c.arc(kx,ky,29,0,6.283);c.fill();
     const ang=-2.1+val*4.2+Math.sin(t*1.5+k)*0.22;
-    c.strokeStyle=col==='#E9E8E0'?ink:'#F4F3EA';c.lineWidth=3;c.lineCap='round';
+    c.strokeStyle=col==='#F2ECE0'?ink:'#F2ECE0';c.lineWidth=3;c.lineCap='round';
     c.beginPath();c.moveTo(kx+Math.cos(ang-1.57)*8,ky+Math.sin(ang-1.57)*8);
     c.lineTo(kx+Math.cos(ang-1.57)*22,ky+Math.sin(ang-1.57)*22);c.stroke();
     T(c,lbl,kx,654,11.5,ink,'700','center','"JetBrains Mono",monospace');
   });
 
   // 1-octave Hardware Keyboard
-  card(c,52,690,408,292,14,'#141513');
+  card(c,52,690,408,292,14,'#181512');
   const activeKey=Math.floor(t*1.6)%8;
   for(let k=0;k<8;k++){
     const x=62+k*49,down=k===activeKey?6:0;
-    c.fillStyle='#9C9B8E';rrect(c,x,712,44,252,5);c.fill();
-    c.fillStyle=k===activeKey?'#DCDAD0':'#ECEBE2';rrect(c,x,708+down,44,234-down,5);c.fill();
+    c.fillStyle='#A49883';rrect(c,x,712,44,252,5);c.fill();
+    c.fillStyle=k===activeKey?'#E2D9C9':'#F6F1E6';rrect(c,x,708+down,44,234-down,5);c.fill();
   }
   [0,1,3,4,5].forEach((after)=>{
     const x=62+(after+1)*49-16;
-    c.fillStyle='#0E0E0D';rrect(c,x,708,28,150,4);c.fill();
-    c.fillStyle='#2C2D2A';rrect(c,x,708,28,136,4);c.fill();
+    c.fillStyle='#0E0C0B';rrect(c,x,708,28,150,4);c.fill();
+    c.fillStyle='#2D2925';rrect(c,x,708,28,136,4);c.fill();
   });
 }
 function note(c,i,t,md){
