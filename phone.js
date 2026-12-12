@@ -87,7 +87,9 @@ const UI=[
   // 9 UPS Control: Neon Pulse power telemetry, AC sine wave, battery ring & AI diagnostics
   (c,i,t)=>upscontrol(c,i,t),
   // 10 Black Box: Teenage Engineering offline notification archive
-  (c,i,t)=>blackbox(c,i,t)
+  (c,i,t)=>blackbox(c,i,t),
+  // 11 Pocket Synthizer: OP-1 putty synth with 1-bit OLED scope & encoders
+  (c,i,t)=>pocketsynth(c,i,t)
 ];
 function retrodeck(c,i,t){
   const col='#94B07C',pixelOn='#172616',P=t%10;
@@ -306,6 +308,70 @@ function blackbox(c,i,t){
     T(c,lbl,x+w/2,938,11,solid?'#fff':'#1A1A1A','800','center','"JetBrains Mono",monospace');
     return x+w+8;
   },52);
+}
+function pocketsynth(c,i,t){
+  const or='#F2501A',oled='#050605',phos='#E6EFE0',dim='#6E7A69',ink='#1D1E1B';
+  // Putty hardware chassis
+  card(c,36,256,440,750,30,'#B9B9AE');
+  // Header LED + title + preset caps
+  c.fillStyle='#FF4B1F';c.globalAlpha=.55+.45*Math.sin(t*6);c.beginPath();c.arc(64,292,6,0,6.283);c.fill();c.globalAlpha=1;
+  T(c,'pocket',80,298,16,ink,'700','left','"Space Grotesk",sans-serif');
+  T(c,'synthizer',142,298,14,or,'700','left','"JetBrains Mono",monospace');
+  ['A','1','2','3','4'].forEach((lbl,k)=>{
+    const kx=318+k*29;
+    c.fillStyle='#D8D7CB';rrect(c,kx,279,24,24,4);c.fill();
+    c.strokeStyle='#2A2A26';c.lineWidth=1.2;c.stroke();
+    T(c,lbl,kx+12,295,11,k===1?or:ink,'700','center','"JetBrains Mono",monospace');
+  });
+
+  // 1-bit OLED Display Bezel
+  card(c,52,324,408,214,12,'#0A0A09');
+  card(c,58,330,396,202,8,oled);
+  T(c,'pocket synthizer',74,354,12,phos,'700','left','"JetBrains Mono",monospace');
+  const noteIdx=Math.floor(t*1.6)%4,notes=['c4 262hz','e4 330hz','g4 392hz','b4 494hz'];
+  T(c,notes[noteIdx],438,354,12,phos,'700','right','"JetBrains Mono",monospace');
+  // Animated pixel oscilloscope
+  c.strokeStyle=phos;c.lineWidth=3;c.beginPath();
+  for(let k=0;k<=46;k++){
+    const px=74+k*7.8,ph=k*.26+t*6;
+    const wave=(Math.sin(ph)+0.45*Math.sin(ph*2)+0.22*Math.sin(ph*3))*22;
+    const py=404+Math.round(wave/3)*3;
+    k===0?c.moveTo(px,py):c.lineTo(px,py);
+  }
+  c.stroke();
+  // Spectrum bars
+  for(let b=0;b<16;b++){
+    const h=Math.max(6,Math.round((28-b*1.2)*(0.5+0.45*Math.sin(t*4+b*.5))));
+    c.fillStyle=b%2===0?phos:dim;
+    c.fillRect(74+b*22,504-h,14,h);
+  }
+  T(c,'lp 1.8k  q3.1  rev 40  drv 25',74,524,11,dim,'600','left','"JetBrains Mono",monospace');
+
+  // 4 OP-1 Encoders
+  [['cutoff','#2F5BE0',0.62],['reso','#2FA66A',0.35],['reverb','#E9E8E0',0.4],['drive',or,0.25]].forEach(([lbl,col,val],k)=>{
+    const kx=102+k*102,ky=604;
+    c.fillStyle='#1B1C19';c.beginPath();c.arc(kx,ky,34,0,6.283);c.fill();
+    c.fillStyle=col;c.beginPath();c.arc(kx,ky,29,0,6.283);c.fill();
+    const ang=-2.1+val*4.2+Math.sin(t*1.5+k)*0.22;
+    c.strokeStyle=col==='#E9E8E0'?ink:'#F4F3EA';c.lineWidth=3;c.lineCap='round';
+    c.beginPath();c.moveTo(kx+Math.cos(ang-1.57)*8,ky+Math.sin(ang-1.57)*8);
+    c.lineTo(kx+Math.cos(ang-1.57)*22,ky+Math.sin(ang-1.57)*22);c.stroke();
+    T(c,lbl,kx,654,11.5,ink,'700','center','"JetBrains Mono",monospace');
+  });
+
+  // 1-octave Hardware Keyboard
+  card(c,52,690,408,292,14,'#141513');
+  const activeKey=Math.floor(t*1.6)%8;
+  for(let k=0;k<8;k++){
+    const x=62+k*49,down=k===activeKey?6:0;
+    c.fillStyle='#9C9B8E';rrect(c,x,712,44,252,5);c.fill();
+    c.fillStyle=k===activeKey?'#DCDAD0':'#ECEBE2';rrect(c,x,708+down,44,234-down,5);c.fill();
+  }
+  [0,1,3,4,5].forEach((after)=>{
+    const x=62+(after+1)*49-16;
+    c.fillStyle='#0E0E0D';rrect(c,x,708,28,150,4);c.fill();
+    c.fillStyle='#2C2D2A';rrect(c,x,708,28,136,4);c.fill();
+  });
 }
 function note(c,i,t,md){
   const col=i.color,P=t%10;card(c,36,270,440,640,32);

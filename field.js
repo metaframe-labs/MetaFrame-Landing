@@ -14,6 +14,18 @@
       cta: 'Google Play',
     },
     {
+      index: 11,
+      id: 'MF-12',
+      cat: 'tools',
+      name: 'Pocket Synthizer',
+      tag: 'Offline polyphonic synth',
+      color: '#F2501A',
+      icon: 'icons/PocketSynthizer.png',
+      desc: '100% offline polyphonic synthesizer in a tactile OP-1 shell — 1-bit OLED oscilloscope, resonant LP/HP filter, ADSR, LFO, echo, step arp & 44.1kHz WAV export.',
+      url: 'https://play.google.com/store/apps/details?id=com.metaframe.pocketsynth',
+      cta: 'Google Play',
+    },
+    {
       index: 9,
       id: 'MF-10',
       cat: 'tools',
@@ -497,6 +509,19 @@
   function faceplate(p) {
     const c = p.color === '#e8e8e8' ? '#d4d4ce' : p.color;
     switch (p.index) {
+      case 11: // Pocket Synthizer: 1-bit OLED saw/scope + 4 OP-1 encoder caps
+        return `<svg viewBox="0 0 96 68">
+          <rect x="8" y="8" width="80" height="32" rx="4" fill="#050605" stroke="#2f322c" stroke-width="1.2"/>
+          <polyline points="12,30 22,16 22,30 32,16 32,30 42,16 42,30 52,16 52,30 62,16 62,30 72,16 72,30 84,18" fill="none" stroke="#E6EFE0" stroke-width="1.8" stroke-linejoin="round"/>
+          <circle cx="20" cy="54" r="6" fill="#2F5BE0"/>
+          <circle cx="39" cy="54" r="6" fill="#2FA66A"/>
+          <circle cx="57" cy="54" r="6" fill="#E9E8E0"/>
+          <circle cx="76" cy="54" r="6" fill="#F2501A"/>
+          <circle cx="20" cy="54" r="1.5" fill="#fff"/>
+          <circle cx="39" cy="54" r="1.5" fill="#fff"/>
+          <circle cx="57" cy="54" r="1.5" fill="#1d1e1b"/>
+          <circle cx="76" cy="54" r="1.5" fill="#fff"/>
+        </svg>`;
       case 10: // Black Box: 6-spoke magnetic tape reel + log bars
         return `<svg viewBox="0 0 96 68">
           <circle cx="32" cy="34" r="24" fill="#1d1d1d" stroke="#454540" stroke-width="1.5"/>
