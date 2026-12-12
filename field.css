@@ -527,6 +527,16 @@ main {
 .tv-embed-wrap {
   z-index: 2;
   background: #000000;
+  overflow: hidden;
+}
+
+.tv-embed-wrap iframe {
+  transform: scale(1.07);
+  filter: contrast(1.06) saturate(0.92) brightness(0.95);
+}
+
+.tv-unit[data-stream="standby"] .tv-screen {
+  cursor: pointer;
 }
 
 .tv-embed-wrap[hidden] {
@@ -580,9 +590,9 @@ main {
   pointer-events: none;
   border-radius: 14px;
   background:
-    radial-gradient(ellipse at 50% 50%, transparent 58%, rgba(0, 0, 0, 0.48) 100%),
+    radial-gradient(ellipse at 50% 50%, transparent 52%, rgba(0, 0, 0, 0.56) 100%),
     linear-gradient(128deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.02) 26%, transparent 45%);
-  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.72);
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.78);
 }
 
 .tv-off-beam {

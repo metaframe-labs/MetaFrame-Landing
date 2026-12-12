@@ -234,7 +234,7 @@
   function updateEmbed(entry) {
     if (!embedWrap || !iframe) return;
     const ytId = parseYouTubeId(entry.ytRaw);
-    if (!powerOn || !ytId) {
+    if (!powerOn || !ytId || !userInteracted) {
       loadedYtId = '';
       embedWrap.hidden = true;
       if (iframe.getAttribute('src')) iframe.removeAttribute('src');
@@ -243,7 +243,7 @@
     embedWrap.hidden = false;
     if (loadedYtId !== ytId) {
       loadedYtId = ytId;
-      const nextSrc = `https://www.youtube-nocookie.com/embed/${ytId}?autoplay=${userInteracted ? 1 : 0}&rel=0&modestbranding=1&playsinline=1&enablejsapi=1&mute=${muted || volume === 0 ? 1 : 0}`;
+      const nextSrc = `https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&controls=0&fs=0&iv_load_policy=3&disablekb=1&rel=0&modestbranding=1&playsinline=1&enablejsapi=1&mute=${muted || volume === 0 ? 1 : 0}`;
       iframe.setAttribute('src', nextSrc);
     } else {
       syncYouTubeAudio();
@@ -258,17 +258,20 @@
 
     unit.dataset.power = powerOn ? 'on' : 'off';
     unit.dataset.scan = scanOn ? 'on' : 'off';
+    unit.dataset.stream = powerOn && ytId && !userInteracted ? 'standby' : 'live';
     dialBtn?.style.setProperty('--dial-rot', `${dialDeg.toFixed(1)}deg`);
 
-    if (tallyEl) tallyEl.textContent = powerOn ? (ytId ? 'ON AIR' : 'SIGNAL') : 'STANDBY';
+    if (tallyEl) tallyEl.textContent = powerOn ? (ytId && userInteracted ? 'ON AIR' : 'SIGNAL') : 'STANDBY';
     if (oledChEl) oledChEl.textContent = `CH ${entry.code}`;
     if (oledIdEl) oledIdEl.textContent = p.id;
     if (oledTitleEl) oledTitleEl.textContent = powerOn ? p.name : 'POWER OFF';
     if (oledSubEl) {
       oledSubEl.textContent = !powerOn
         ? 'TUBE STANDBY · PRESS PWR'
-        : ytId
+        : ytId && userInteracted
         ? `YT STREAM · ${p.tag.toUpperCase()}`
+        : ytId
+        ? `READY · CLICK CRT TO STREAM`
         : `TEST SIGNAL · ${p.tag.toUpperCase()}`;
     }
 
@@ -334,7 +337,7 @@
     if (!testCv) return;
     const entry = channels[activeIdx];
     const ytId = parseYouTubeId(entry.ytRaw);
-    if (!powerOn || !inView || document.hidden || ytId) {
+    if (!powerOn || !inView || document.hidden || (ytId && userInteracted)) {
       rafId = 0;
       return;
     }
@@ -488,7 +491,13 @@
     c.font = `600 ${footSz}px "JetBrains Mono", monospace`;
     c.textAlign = 'left';
     c.fillStyle = 'rgba(235, 234, 228, 0.58)';
-    c.fillText(`CH ${entry.code} // TEST CARD · VIDEO LINK PENDING`, pad + 8, H - pad - 8);
+    c.fillText(
+      ytId
+        ? `CH ${entry.code} // STANDBY · CLICK SCREEN TO STREAM`
+        : `CH ${entry.code} // TEST CARD · VIDEO LINK PENDING`,
+      pad + 8,
+      H - pad - 8,
+    );
 
     c.textAlign = 'right';
     c.fillStyle = '#39ff88';
@@ -503,11 +512,24 @@
   function startTestLoop() {
     const entry = channels[activeIdx];
     const ytId = parseYouTubeId(entry.ytRaw);
-    if (!powerOn || !inView || ytId) return;
+    if (!powerOn || !inView || (ytId && userInteracted)) return;
     if (!rafId) rafId = requestAnimationFrame(drawTestCard);
   }
 
   // ---------- Controls Wiring ----------
+  screenEl?.addEventListener('click', () => {
+    if (!powerOn || userInteracted) return;
+    const entry = channels[activeIdx];
+    if (!parseYouTubeId(entry.ytRaw)) return;
+    userInteracted = true;
+    triggerStatic(240);
+    playStaticBurst();
+    playSwitchTone(620);
+    renderDeck();
+    startTestLoop();
+    showOsd(`CH ${entry.code}`, `${entry.prod.name.toUpperCase()} · LIVE`);
+  });
+
   prevBtn?.addEventListener('click', () => tuneTo(activeIdx - 1));
   nextBtn?.addEventListener('click', () => tuneTo(activeIdx + 1));
 
