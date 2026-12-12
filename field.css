@@ -533,9 +533,10 @@ main {
 .tv-embed-wrap iframe {
   transform: scale(1.07);
   filter: contrast(1.06) saturate(0.92) brightness(0.95);
+  pointer-events: none;
 }
 
-.tv-unit[data-stream="standby"] .tv-screen {
+.tv-unit[data-power="on"] .tv-screen {
   cursor: pointer;
 }
 
@@ -935,9 +936,14 @@ main {
 
 .tv-deck-foot {
   display: grid;
-  grid-template-columns: auto auto 1fr;
-  gap: 8px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
   padding-top: 4px;
+}
+
+.tv-deck-foot .key {
+  padding: 8px 6px;
+  font-size: 10px;
 }
 
 .tv-deck-foot .key-well,

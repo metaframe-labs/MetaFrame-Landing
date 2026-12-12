@@ -44,6 +44,7 @@
   const powerBtn = document.getElementById('tvPower');
   const scanBtn = document.getElementById('tvScan');
   const muteBtn = document.getElementById('tvMute');
+  const playBtn = document.getElementById('tvPlay');
   const volDownBtn = document.getElementById('tvVolDown');
   const volUpBtn = document.getElementById('tvVolUp');
   const volBarsEl = document.getElementById('tvVolBars');
@@ -63,6 +64,7 @@
   let powerOn = true;
   let scanOn = true;
   let muted = false;
+  let playing = false;
   let volume = 80;
   let loadedYtId = '';
   let userInteracted = false;
@@ -228,7 +230,10 @@
   }
 
   iframe?.addEventListener('load', () => {
-    if (loadedYtId) syncYouTubeAudio();
+    if (loadedYtId) {
+      syncYouTubeAudio();
+      if (!playing) postYT('pauseVideo');
+    }
   });
 
   function updateEmbed(entry) {
@@ -261,7 +266,15 @@
     unit.dataset.stream = powerOn && ytId && !userInteracted ? 'standby' : 'live';
     dialBtn?.style.setProperty('--dial-rot', `${dialDeg.toFixed(1)}deg`);
 
-    if (tallyEl) tallyEl.textContent = powerOn ? (ytId && userInteracted ? 'ON AIR' : 'SIGNAL') : 'STANDBY';
+    if (tallyEl) {
+      tallyEl.textContent = !powerOn
+        ? 'STANDBY'
+        : ytId && userInteracted
+        ? playing
+          ? 'ON AIR'
+          : 'PAUSED'
+        : 'SIGNAL';
+    }
     if (oledChEl) oledChEl.textContent = `CH ${entry.code}`;
     if (oledIdEl) oledIdEl.textContent = p.id;
     if (oledTitleEl) oledTitleEl.textContent = powerOn ? p.name : 'POWER OFF';
@@ -269,9 +282,9 @@
       oledSubEl.textContent = !powerOn
         ? 'TUBE STANDBY · PRESS PWR'
         : ytId && userInteracted
-        ? `YT STREAM · ${p.tag.toUpperCase()}`
+        ? `${playing ? 'YT STREAM' : 'PAUSED'} · ${p.tag.toUpperCase()}`
         : ytId
-        ? `READY · CLICK CRT TO STREAM`
+        ? `READY · CLICK CRT OR PLAY`
         : `TEST SIGNAL · ${p.tag.toUpperCase()}`;
     }
 
@@ -282,6 +295,14 @@
     if (scanBtn) {
       scanBtn.classList.toggle('latched', scanOn);
       scanBtn.setAttribute('aria-pressed', String(scanOn));
+    }
+    if (playBtn) {
+      const hasStream = powerOn && !!ytId;
+      const isPlaying = hasStream && userInteracted && playing;
+      playBtn.classList.toggle('latched', isPlaying);
+      playBtn.setAttribute('aria-pressed', String(isPlaying));
+      playBtn.disabled = !hasStream;
+      playBtn.querySelector('.lbl').textContent = isPlaying ? 'PAUSE' : 'PLAY';
     }
     if (muteBtn) {
       const isMuted = muted || volume === 0;
@@ -299,7 +320,7 @@
     if (volUpBtn) volUpBtn.disabled = volume >= 100 && !muted;
     if (ytLinkEl) {
       ytLinkEl.href = ytId ? `https://www.youtube.com/watch?v=${ytId}` : CHANNEL_FALLBACK;
-      ytLinkEl.querySelector('.lbl').textContent = ytId ? 'WATCH YT' : '@METAFRAME';
+      ytLinkEl.querySelector('.lbl').textContent = ytId ? 'YT ↗' : '@MF';
     }
 
     matrixButtons.forEach((btn, idx) => {
@@ -313,6 +334,7 @@
 
   function tuneTo(idx, opts = {}) {
     userInteracted = true;
+    playing = true;
     const nextIdx = ((idx % channels.length) + channels.length) % channels.length;
     const wasOff = !powerOn;
     if (wasOff) {
@@ -517,18 +539,35 @@
   }
 
   // ---------- Controls Wiring ----------
-  screenEl?.addEventListener('click', () => {
-    if (!powerOn || userInteracted) return;
+  function togglePlay() {
+    if (!powerOn) return;
     const entry = channels[activeIdx];
-    if (!parseYouTubeId(entry.ytRaw)) return;
-    userInteracted = true;
-    triggerStatic(240);
-    playStaticBurst();
-    playSwitchTone(620);
+    const ytId = parseYouTubeId(entry.ytRaw);
+    if (!ytId) {
+      playSwitchTone(300);
+      showOsd(`CH ${entry.code}`, 'TEST SIGNAL ONLY');
+      return;
+    }
+    if (!userInteracted) {
+      userInteracted = true;
+      playing = true;
+      triggerStatic(240);
+      playStaticBurst();
+      playSwitchTone(620);
+      renderDeck();
+      startTestLoop();
+      showOsd(`CH ${entry.code}`, `${entry.prod.name.toUpperCase()} · LIVE`);
+      return;
+    }
+    playing = !playing;
+    playSwitchTone(playing ? 620 : 420);
+    postYT(playing ? 'playVideo' : 'pauseVideo');
     renderDeck();
-    startTestLoop();
-    showOsd(`CH ${entry.code}`, `${entry.prod.name.toUpperCase()} · LIVE`);
-  });
+    showOsd('TRANSPORT', playing ? 'PLAYING' : 'PAUSED');
+  }
+
+  screenEl?.addEventListener('click', togglePlay);
+  playBtn?.addEventListener('click', togglePlay);
 
   prevBtn?.addEventListener('click', () => tuneTo(activeIdx - 1));
   nextBtn?.addEventListener('click', () => tuneTo(activeIdx + 1));
@@ -552,6 +591,7 @@
     powerOn = !powerOn;
     triggerPowerFlash();
     if (powerOn) {
+      playing = true;
       triggerStatic(320);
       playStaticBurst();
       playSwitchTone(640);
@@ -610,6 +650,9 @@
     } else if (e.key === 'ArrowDown') {
       e.preventDefault();
       stepVolume(-10);
+    } else if (e.key === ' ' || e.key === 'k' || e.key === 'K') {
+      e.preventDefault();
+      togglePlay();
     }
   });
 
