@@ -264,6 +264,7 @@
     unit.dataset.power = powerOn ? 'on' : 'off';
     unit.dataset.scan = scanOn ? 'on' : 'off';
     unit.dataset.stream = powerOn && ytId && !userInteracted ? 'standby' : 'live';
+    unit.dataset.playing = powerOn && ytId && userInteracted && playing ? 'true' : 'false';
     dialBtn?.style.setProperty('--dial-rot', `${dialDeg.toFixed(1)}deg`);
 
     if (tallyEl) {
@@ -359,7 +360,7 @@
     if (!testCv) return;
     const entry = channels[activeIdx];
     const ytId = parseYouTubeId(entry.ytRaw);
-    if (!powerOn || !inView || document.hidden || (ytId && userInteracted)) {
+    if (!powerOn || !inView || document.hidden || (ytId && userInteracted && playing)) {
       rafId = 0;
       return;
     }
@@ -514,8 +515,10 @@
     c.textAlign = 'left';
     c.fillStyle = 'rgba(235, 234, 228, 0.58)';
     c.fillText(
-      ytId
-        ? `CH ${entry.code} // STANDBY · CLICK SCREEN TO STREAM`
+      ytId && userInteracted
+        ? `CH ${entry.code} // PAUSED · CLICK SCREEN OR PLAY`
+        : ytId
+        ? `CH ${entry.code} // STANDBY · CLICK SCREEN OR PLAY`
         : `CH ${entry.code} // TEST CARD · VIDEO LINK PENDING`,
       pad + 8,
       H - pad - 8,
@@ -534,7 +537,7 @@
   function startTestLoop() {
     const entry = channels[activeIdx];
     const ytId = parseYouTubeId(entry.ytRaw);
-    if (!powerOn || !inView || (ytId && userInteracted)) return;
+    if (!powerOn || !inView || (ytId && userInteracted && playing)) return;
     if (!rafId) rafId = requestAnimationFrame(drawTestCard);
   }
 
@@ -560,9 +563,11 @@
       return;
     }
     playing = !playing;
+    triggerStatic(140);
     playSwitchTone(playing ? 620 : 420);
     postYT(playing ? 'playVideo' : 'pauseVideo');
     renderDeck();
+    startTestLoop();
     showOsd('TRANSPORT', playing ? 'PLAYING' : 'PAUSED');
   }
 

@@ -528,6 +528,11 @@ main {
   z-index: 2;
   background: #000000;
   overflow: hidden;
+  transition: opacity 0.18s ease;
+}
+
+.tv-unit[data-playing="false"] .tv-embed-wrap {
+  opacity: 0;
 }
 
 .tv-embed-wrap iframe {
