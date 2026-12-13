@@ -96,6 +96,9 @@
   function getIcon(path) {
     if (iconCache.has(path)) return iconCache.get(path);
     const img = new Image();
+    img.onload = () => {
+      if (!rafId && powerOn) drawTestCard(performance.now(), true);
+    };
     img.src = (window.__ICONS && window.__ICONS[path]) || path;
     iconCache.set(path, img);
     return img;
@@ -348,6 +351,11 @@
     playStaticBurst();
     playSwitchTone(520 + activeIdx * 38);
     renderDeck();
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    drawTestCard(performance.now(), true);
     startTestLoop();
     showOsd(`CH ${entry.code}`, `${entry.prod.name.toUpperCase()} · ${entry.prod.id}`);
     if (opts.scroll) {
@@ -356,12 +364,12 @@
   }
 
   // ---------- Live 60FPS Test Card / Broadcast Telemetry Canvas ----------
-  function drawTestCard(now) {
+  function drawTestCard(now, forceOnce = false) {
     if (!testCv) return;
+    rafId = 0;
     const entry = channels[activeIdx];
     const ytId = parseYouTubeId(entry.ytRaw);
-    if (!powerOn || !inView || document.hidden || (ytId && userInteracted && playing)) {
-      rafId = 0;
+    if (!powerOn || (!forceOnce && (!inView || document.hidden || (ytId && userInteracted && playing)))) {
       return;
     }
 
@@ -529,7 +537,7 @@
     const frameNum = String(Math.floor(t * 24) % 1000).padStart(3, '0');
     c.fillText(`PAL 16:9 · F:${frameNum}`, W - pad - 8, H - pad - 8);
 
-    if (!reduceMotion) {
+    if (!reduceMotion && !(ytId && userInteracted && playing)) {
       rafId = requestAnimationFrame(drawTestCard);
     }
   }
@@ -567,6 +575,11 @@
     playSwitchTone(playing ? 620 : 420);
     postYT(playing ? 'playVideo' : 'pauseVideo');
     renderDeck();
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    drawTestCard(performance.now(), true);
     startTestLoop();
     showOsd('TRANSPORT', playing ? 'PLAYING' : 'PAUSED');
   }
