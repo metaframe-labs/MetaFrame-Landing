@@ -536,8 +536,9 @@ main {
 }
 
 .tv-embed-wrap iframe {
-  transform: scale(1.07);
-  filter: contrast(1.06) saturate(0.92) brightness(0.95);
+  inset: -3.5%;
+  width: 107%;
+  height: 107%;
   pointer-events: none;
 }
 
