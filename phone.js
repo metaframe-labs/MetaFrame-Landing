@@ -89,7 +89,9 @@ const UI=[
   // 10 Black Box: Teenage Engineering offline notification archive
   (c,i,t)=>blackbox(c,i,t),
   // 11 Pocket Synthesizer: OP-1 putty synth with 1-bit OLED scope & encoders
-  (c,i,t)=>pocketsynth(c,i,t)
+  (c,i,t)=>pocketsynth(c,i,t),
+  // 12 Pocket Chord: 1985 putty 12-string Omnichord with brass strumplate, OLED & Auto-Bass
+  (c,i,t)=>pocketchord(c,i,t)
 ];
 function retrodeck(c,i,t){
   const col='#94B07C',pixelOn='#172616',P=t%10;
@@ -372,6 +374,84 @@ function pocketsynth(c,i,t){
     c.fillStyle='#0E0C0B';rrect(c,x,708,28,150,4);c.fill();
     c.fillStyle='#2D2925';rrect(c,x,708,28,136,4);c.fill();
   });
+}
+function pocketchord(c,i,t){
+  const or='#FF4B1F',gold='#D9A441',oled='#060605',phos='#F0EDE4',dim='#7A7469',ink='#1F1B17';
+  const chords=['Cmaj7','Am7','Dm7','G7'];
+  const ci=Math.floor(t/1.8)%chords.length;
+  // Warm 1985 putty hardware chassis
+  card(c,36,256,440,750,30,'#DDD1BE');
+  // Header LED + title + cassette buttons
+  c.fillStyle=or;c.globalAlpha=.55+.45*Math.sin(t*6);c.beginPath();c.arc(64,292,6,0,6.283);c.fill();c.globalAlpha=1;
+  T(c,'pocket',80,298,15.5,ink,'700','left','"Space Grotesk",sans-serif');
+  T(c,'chord',138,298,12,or,'700','left','"JetBrains Mono",monospace');
+  ['A1','B1','C1','D1'].forEach((lbl,k)=>{
+    const kx=316+k*35;
+    c.fillStyle='#ECE4D6';rrect(c,kx,279,30,24,4);c.fill();
+    c.strokeStyle='#2E2923';c.lineWidth=1.2;c.stroke();
+    T(c,lbl,kx+15,295,10,k===0?or:ink,'700','center','"JetBrains Mono",monospace');
+  });
+
+  // 1-bit OLED Display Bezel
+  card(c,52,324,408,194,12,'#0A0A09');
+  card(c,58,330,396,182,8,oled);
+  T(c,chords[ci],74,368,30,phos,'700','left','"JetBrains Mono",monospace');
+  T(c,'HARP · BOSSA · 108',438,354,11,gold,'700','right','"JetBrains Mono",monospace');
+  T(c,'AUTO-BASS · 12-STR',438,374,10,dim,'600','right','"JetBrains Mono",monospace');
+  // 12-band Bayer-style spectrum bars
+  for(let b=0;b<12;b++){
+    const h=Math.max(8,Math.round(52*(0.35+0.6*Math.abs(Math.sin(t*5+b*.6)))));
+    c.fillStyle=b%3===0?gold:phos;
+    c.fillRect(74+b*30.5,484-h,18,h);
+  }
+  T(c,'15 voices · 12 rhythms · stereo wav',74,502,10.5,dim,'600','left','"JetBrains Mono",monospace');
+
+  // 4 OP-1 Color-Coded Encoders
+  [['tone','#2F5BE0',0.7],['decay','#2FA66A',0.52],['echo','#F2ECE0',0.62],['vol',or,0.85]].forEach(([lbl,col,val],k)=>{
+    const kx=102+k*102,ky=576;
+    c.fillStyle='#1C1916';c.beginPath();c.arc(kx,ky,29,0,6.283);c.fill();
+    c.fillStyle=col;c.beginPath();c.arc(kx,ky,24.5,0,6.283);c.fill();
+    const ang=-2.1+val*4.2+Math.sin(t*1.3+k)*0.18;
+    c.strokeStyle=col==='#F2ECE0'?ink:'#F2ECE0';c.lineWidth=2.8;c.lineCap='round';
+    c.beginPath();c.moveTo(kx+Math.cos(ang-1.57)*6,ky+Math.sin(ang-1.57)*6);
+    c.lineTo(kx+Math.cos(ang-1.57)*18,ky+Math.sin(ang-1.57)*18);c.stroke();
+    T(c,lbl,kx,618,11,ink,'700','center','"JetBrains Mono",monospace');
+  });
+
+  // Left: Omnichord 3x6 Chord Matrix
+  const roots=['F','C','G','D','A','E'],active=[[1,0],[4,1],[3,1],[2,2]];
+  const [ac,ar]=active[ci];
+  for(let r=0;r<3;r++){
+    for(let colIdx=0;colIdx<6;colIdx++){
+      const bx=54+colIdx*40,by=646+r*56;
+      const isOn=colIdx===ac&&r===ar;
+      c.fillStyle=isOn?or:(r===0?'#F6F1E6':r===1?'#D6CEBC':'#C4BBA6');
+      rrect(c,bx,by,34,44,6);c.fill();
+      c.strokeStyle='#2E2923';c.lineWidth=1;c.stroke();
+      T(c,roots[colIdx],bx+17,by+26,11,isOn?'#fff':ink,'700','center','"JetBrains Mono",monospace');
+    }
+  }
+  // Cassette & Loop Footer Bar (left bottom)
+  c.fillStyle='#181512';rrect(c,54,824,234,64,10);c.fill();
+  T(c,'CASSETTE A1 · SUNSET',171,852,11,gold,'700','center','"JetBrains Mono",monospace');
+  T(c,'CHORD LOOP · 4 BARS',171,874,10,phos,'600','center','"JetBrains Mono",monospace');
+  c.fillStyle='#CFC5B1';rrect(c,54,900,234,76,10);c.fill();
+  T(c,'PUTTY / NIGHT EDITION',171,932,10.5,ink,'700','center','"JetBrains Mono",monospace');
+  T(c,'44.1kHz STEREO WAV',171,954,10,'#5C5448','600','center','"JetBrains Mono",monospace');
+
+  // Right: Brushed-Brass 12-String Strumplate
+  const bg=c.createLinearGradient(306,646,456,976);
+  bg.addColorStop(0,'#E3C27A');bg.addColorStop(0.5,'#C99D47');bg.addColorStop(1,'#9E752B');
+  c.fillStyle=bg;rrect(c,306,646,150,330,12);c.fill();
+  c.strokeStyle='#6E4E15';c.lineWidth=2;c.stroke();
+  const sweep=(t*7.5)%12;
+  for(let s=0;s<12;s++){
+    const sy=668+s*26;
+    const hit=Math.max(0,1-Math.abs(s-sweep)*0.85);
+    c.strokeStyle=hit>0.25?`rgba(255,250,224,${0.45+hit*0.55})`:'rgba(55,38,10,0.48)';
+    c.lineWidth=hit>0.25?3.6:1.6;
+    c.beginPath();c.moveTo(318,sy);c.lineTo(444,sy);c.stroke();
+  }
 }
 function note(c,i,t,md){
   const col=i.color,P=t%10;card(c,36,270,440,640,32);

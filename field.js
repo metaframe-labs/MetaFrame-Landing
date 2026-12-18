@@ -14,6 +14,18 @@
       cta: 'Google Play',
     },
     {
+      index: 12,
+      id: 'MF-13',
+      cat: 'tools',
+      name: 'Pocket Chord',
+      tag: '12-string chord instrument',
+      color: '#D9A441',
+      icon: 'icons/PocketChord.png',
+      desc: 'Tactile 12-string Omnichord-inspired pocket instrument — 15 acoustic & vocal voices, 12 vintage rhythms with Auto-Bass, brushed-brass strumplate, 16 cassettes & Stereo WAV export.',
+      url: 'https://play.google.com/store/apps/details?id=com.metaframe.pocketchord',
+      cta: 'Google Play',
+    },
+    {
       index: 11,
       id: 'MF-12',
       cat: 'tools',
@@ -509,6 +521,32 @@
   function faceplate(p) {
     const c = p.color === '#e8e8e8' ? '#d4d4ce' : p.color;
     switch (p.index) {
+      case 12: // Pocket Chord: 1-bit OLED + Omnichord pads + 12-string brass strumplate
+        return `<svg viewBox="0 0 96 68">
+          <rect x="8" y="6" width="80" height="22" rx="3.5" fill="#050605" stroke="#2f322c" stroke-width="1.2"/>
+          <text x="14" y="21" fill="#F0EDE4" font-size="9" font-family="monospace" font-weight="700">Cmaj7</text>
+          <rect x="54" y="16" width="3" height="8" fill="#E6EFE0"/>
+          <rect x="59" y="12" width="3" height="12" fill="#D9A441"/>
+          <rect x="64" y="14" width="3" height="10" fill="#E6EFE0"/>
+          <rect x="69" y="10" width="3" height="14" fill="#D9A441"/>
+          <rect x="74" y="15" width="3" height="9" fill="#E6EFE0"/>
+          <rect x="79" y="18" width="3" height="6" fill="#E6EFE0"/>
+          <rect x="9" y="34" width="9" height="8" rx="2" fill="#ECE4D6"/>
+          <rect x="21" y="34" width="9" height="8" rx="2" fill="#FF4B1F"/>
+          <rect x="33" y="34" width="9" height="8" rx="2" fill="#ECE4D6"/>
+          <rect x="9" y="45" width="9" height="8" rx="2" fill="#D4CBB8"/>
+          <rect x="21" y="45" width="9" height="8" rx="2" fill="#D4CBB8"/>
+          <rect x="33" y="45" width="9" height="8" rx="2" fill="#D4CBB8"/>
+          <rect x="9" y="56" width="9" height="8" rx="2" fill="#BFB59F"/>
+          <rect x="21" y="56" width="9" height="8" rx="2" fill="#BFB59F"/>
+          <rect x="33" y="56" width="9" height="8" rx="2" fill="#BFB59F"/>
+          <rect x="48" y="34" width="40" height="30" rx="4" fill="#D9A441" stroke="#8C641D" stroke-width="1.2"/>
+          <line x1="52" y1="40" x2="84" y2="40" stroke="#4A340E" stroke-width="1"/>
+          <line x1="52" y1="45" x2="84" y2="45" stroke="#4A340E" stroke-width="1"/>
+          <line x1="52" y1="50" x2="84" y2="50" stroke="#FFF6D6" stroke-width="1.6"/>
+          <line x1="52" y1="55" x2="84" y2="55" stroke="#4A340E" stroke-width="1"/>
+          <line x1="52" y1="60" x2="84" y2="60" stroke="#4A340E" stroke-width="1"/>
+        </svg>`;
       case 11: // Pocket Synthesizer: 1-bit OLED saw/scope + 4 OP-1 encoder caps
         return `<svg viewBox="0 0 96 68">
           <rect x="8" y="8" width="80" height="32" rx="4" fill="#050605" stroke="#2f322c" stroke-width="1.2"/>
