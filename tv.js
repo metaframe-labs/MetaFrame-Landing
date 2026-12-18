@@ -6,7 +6,7 @@
   // Map each product ID to its YouTube URL or video ID (watch, shorts, or youtu.be).
   // Leave empty string while pending to render the live TE broadcast test signal.
   const YT_LINKS = {
-    'MF-13': '', // Pocket Chord (renders TE broadcast test signal until reel is uploaded)
+    'MF-13': 'https://www.youtube.com/watch?v=6VQdFjdvgeo', // Pocket Chord
     'MF-12': 'https://www.youtube.com/watch?v=KhG35iD0QTs', // Pocket Synthesizer
     'MF-11': 'https://www.youtube.com/watch?v=qPY4rtgYUDM', // Black Box
     'MF-10': 'https://www.youtube.com/watch?v=pODV-nwzfcM', // UPS Control
