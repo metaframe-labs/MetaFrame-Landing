@@ -412,102 +412,184 @@
     if (k && k.id !== 'soundBtn' && snd.on) snd.click('down');
   });
 
-  // ---------- Featured Interactive Black Box Hardware Unit ----------
-  const unit = document.getElementById('bbUnit');
-  const feedEl = document.getElementById('bbFeed');
-  const recEl = document.getElementById('bbRec');
-  const pktEl = document.getElementById('bbPkt');
-  const memEl = document.getElementById('bbMem');
-  const pauseBtn = document.getElementById('bbPause');
-  const clearedBtn = document.getElementById('bbCleared');
-  const pingBtn = document.getElementById('bbPing');
+  // ---------- Featured Interactive Pocket Chord (MF-13) Hardware Unit ----------
+  const pcUnit = document.getElementById('pcUnit');
+  const pcChordName = document.getElementById('pcChordName');
+  const pcVoiceLbl = document.getElementById('pcVoiceLbl');
+  const pcBpmLbl = document.getElementById('pcBpmLbl');
+  const pcWave = document.getElementById('pcWave');
+  const pcChordsEl = document.getElementById('pcChords');
+  const pcStrumEl = document.getElementById('pcStrum');
+  const pcVoiceBtn = document.getElementById('pcVoiceBtn');
+  const pcBassBtn = document.getElementById('pcBassBtn');
+  const pcStrumBtn = document.getElementById('pcStrumBtn');
 
-  const SAMPLES = [
-    { app: 'Bank OTP', msg: 'One-time code 482910 expires in 3 min', auto: true },
-    { app: 'Messages', msg: 'Did you push the Android bundle?', auto: false },
-    { app: 'Calendar', msg: 'Hardware bench review in 15 min', auto: true },
-    { app: 'Signal', msg: 'Archived locally · 0 network calls', auto: false },
-    { app: 'Parcel', msg: 'Courier cleared gate 02 · delivered', auto: true },
-    { app: 'GitHub', msg: 'metaframe/notification-black-box pushed', auto: false },
-  ];
+  if (pcUnit && pcWave) {
+    const CHORDS = {
+      C:  { label: 'C MAJ',  bass: 130.81, notes: [261.63, 329.63, 392.00, 523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98, 2093.00, 2637.02, 3135.96] },
+      Am: { label: 'A MIN',  bass: 110.00, notes: [220.00, 261.63, 329.63, 440.00, 523.25, 659.25, 880.00, 1046.50, 1318.51, 1760.00, 2093.00, 2637.02] },
+      F:  { label: 'F MAJ',  bass: 87.31,  notes: [174.61, 220.00, 261.63, 349.23, 440.00, 523.25, 698.46, 880.00, 1046.50, 1396.91, 1760.00, 2093.00] },
+      G7: { label: 'G 7',    bass: 98.00,  notes: [196.00, 246.94, 293.66, 349.23, 392.00, 493.88, 587.33, 698.46, 783.99, 987.77, 1174.66, 1396.91] },
+      Dm: { label: 'D MIN',  bass: 146.83, notes: [293.66, 349.23, 440.00, 587.33, 698.46, 880.00, 1174.66, 1396.91, 1760.00, 2349.32, 2793.83, 3520.00] },
+      Em: { label: 'E MIN',  bass: 82.41,  notes: [164.81, 196.00, 246.94, 329.63, 392.00, 493.88, 659.25, 783.99, 987.77, 1318.51, 1567.98, 1975.53] },
+    };
 
-  let paused = false;
-  let onlyCleared = false;
-  let pktCount = 214;
-  let memBytes = 148240;
-  let sampleIdx = 0;
+    const VOICES = [
+      { name: 'Harp',  type: 'triangle', dur: 0.36, gain: 0.042 },
+      { name: 'Brass', type: 'sawtooth', dur: 0.28, gain: 0.024 },
+      { name: 'Synth', type: 'sine',     dur: 0.44, gain: 0.048 },
+    ];
 
-  const fmtTime = () => {
-    const d = new Date();
-    const p = (n) => String(n).padStart(2, '0');
-    return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
-  };
+    let curChord = 'C';
+    let voiceIdx = 0;
+    let bassOn = false;
+    let bassTimer = null;
+    let bassStep = 0;
+    let waveEnergy = 0.25;
+    let waveFreq = 3.2;
+    let wavePhase = 0;
 
-  let packetList = [
-    { app: 'Bank OTP', msg: 'Verification code: 482910', time: '04:12:08', auto: true },
-    { app: 'Messages', msg: 'Meet at studio at 10:00?', time: '04:11:42', auto: false },
-    { app: 'Calendar', msg: 'Release check starts in 15m', time: '04:09:15', auto: true },
-  ];
-
-  function renderUnit() {
-    if (!unit || !feedEl) return;
-    unit.classList.toggle('paused', paused);
-    recEl.textContent = paused ? 'REC // PAUSED' : 'REC // ACTIVE';
-    pktEl.textContent = `${pktCount} PKT`;
-    memEl.textContent = `${(memBytes / 1024).toFixed(1)} KB`;
-    pauseBtn.classList.toggle('latched', paused);
-    pauseBtn.querySelector('.lbl').textContent = paused ? 'Paused' : 'Pause';
-    clearedBtn.classList.toggle('latched', onlyCleared);
-
-    const rows = onlyCleared ? packetList.filter((x) => x.auto) : packetList;
-    feedEl.innerHTML = rows
-      .slice(0, 3)
-      .map(
-        (r) => `
-      <div class="pkt">
-        <div class="pkt-head">
-          <span class="pkt-app">${r.app}</span>
-          ${r.auto ? '<span class="pkt-badge">AUTO-CLEARED</span>' : ''}
-          <span class="pkt-time">${r.time}</span>
-        </div>
-        <div class="pkt-msg">${r.msg}</div>
-      </div>`
-      )
-      .join('');
-  }
-
-  function pushSample(forceAuto) {
-    if (paused && !forceAuto) return;
-    const item = SAMPLES[sampleIdx++ % SAMPLES.length];
-    const auto = forceAuto ? true : item.auto;
-    packetList.unshift({ app: item.app, msg: item.msg, time: fmtTime(), auto });
-    if (packetList.length > 12) packetList.length = 12;
-    pktCount += 1;
-    memBytes += item.msg.length + item.app.length + 48;
-    renderUnit();
-  }
-
-  pauseBtn?.addEventListener('click', () => {
-    paused = !paused;
-    renderUnit();
-  });
-  clearedBtn?.addEventListener('click', () => {
-    onlyCleared = !onlyCleared;
-    renderUnit();
-  });
-  pingBtn?.addEventListener('click', () => {
-    if (paused) paused = false;
-    pushSample(onlyCleared);
-    if (snd.on) {
-      snd.tone(880, 0.07, 'sine', 0.04);
-      snd.tone(1174.66, 0.09, 'sine', 0.04, 0.055);
+    function playNote(freq, delay = 0, mult = 1) {
+      const v = VOICES[voiceIdx];
+      snd.tone(freq, v.dur, v.type, v.gain * mult, delay);
     }
-  });
 
-  renderUnit();
-  setInterval(() => {
-    if (!document.hidden && !paused) pushSample(false);
-  }, 3800);
+    function flashString(idx) {
+      const bar = pcStrumEl?.querySelector(`[data-s="${idx}"]`);
+      if (!bar) return;
+      bar.classList.add('hit');
+      setTimeout(() => bar.classList.remove('hit'), 140);
+    }
+
+    function triggerStrum() {
+      const ch = CHORDS[curChord];
+      ch.notes.forEach((f, i) => {
+        playNote(f, i * 0.024, 0.78);
+        setTimeout(() => flashString(i), i * 24);
+      });
+      waveEnergy = 1.0;
+      waveFreq = 2.6 + (Object.keys(CHORDS).indexOf(curChord) % 4) * 0.6;
+    }
+
+    function selectChord(key, play = true) {
+      if (!CHORDS[key]) return;
+      curChord = key;
+      pcChordName.textContent = CHORDS[key].label;
+      pcChordsEl.querySelectorAll('.pc-key').forEach((b) => {
+        b.classList.toggle('active', b.dataset.chord === key);
+      });
+      if (play) {
+        const ch = CHORDS[key];
+        [0, 1, 2, 3].forEach((i) => playNote(ch.notes[i], i * 0.012, 0.85));
+        waveEnergy = 0.85;
+        waveFreq = 2.4 + (Object.keys(CHORDS).indexOf(key) % 5) * 0.45;
+      }
+    }
+
+    pcChordsEl?.addEventListener('click', (e) => {
+      const btn = e.target.closest('.pc-key');
+      if (btn) selectChord(btn.dataset.chord, true);
+    });
+
+    let strumming = false;
+    let lastStrIdx = -1;
+    function hitFromPoint(clientX, clientY) {
+      const el = document.elementFromPoint(clientX, clientY);
+      if (!el || !pcStrumEl.contains(el) || !el.dataset.s) return;
+      const idx = Number(el.dataset.s);
+      if (idx === lastStrIdx) return;
+      lastStrIdx = idx;
+      const ch = CHORDS[curChord];
+      playNote(ch.notes[idx], 0, 0.95);
+      flashString(idx);
+      waveEnergy = Math.min(1.0, waveEnergy + 0.45);
+      waveFreq = 2.2 + idx * 0.25;
+    }
+
+    pcStrumEl?.addEventListener('pointerdown', (e) => {
+      strumming = true;
+      lastStrIdx = -1;
+      hitFromPoint(e.clientX, e.clientY);
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (strumming) hitFromPoint(e.clientX, e.clientY);
+    });
+    window.addEventListener('pointerup', () => {
+      strumming = false;
+      lastStrIdx = -1;
+    });
+
+    pcVoiceBtn?.addEventListener('click', () => {
+      voiceIdx = (voiceIdx + 1) % VOICES.length;
+      const v = VOICES[voiceIdx];
+      pcVoiceBtn.querySelector('.lbl').textContent = v.name;
+      pcVoiceLbl.textContent = `VOICE: ${v.name.toUpperCase()}`;
+      triggerStrum();
+    });
+
+    pcBassBtn?.addEventListener('click', () => {
+      bassOn = !bassOn;
+      pcBassBtn.classList.toggle('latched', bassOn);
+      pcBpmLbl.textContent = bassOn ? 'AUTO-BASS · 120 BPM' : '12-STR · 44.1kHz';
+      if (bassTimer) {
+        clearInterval(bassTimer);
+        bassTimer = null;
+      }
+      if (bassOn) {
+        const tick = () => {
+          const ch = CHORDS[curChord];
+          const f = bassStep % 2 === 0 ? ch.bass : ch.bass * 1.498;
+          snd.tone(f, 0.18, 'triangle', 0.055);
+          waveEnergy = Math.max(waveEnergy, 0.55);
+          bassStep += 1;
+        };
+        tick();
+        bassTimer = setInterval(() => {
+          if (!document.hidden && bassOn) tick();
+        }, 500);
+      }
+    });
+
+    pcStrumBtn?.addEventListener('click', () => triggerStrum());
+
+    // Live 1-bit OLED oscilloscope loop
+    const ctx = pcWave.getContext('2d');
+    function drawWave() {
+      const w = pcWave.width;
+      const h = pcWave.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Subtle center baseline
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, h / 2);
+      ctx.lineTo(w, h / 2);
+      ctx.stroke();
+
+      // Damped harmonic waveform
+      ctx.strokeStyle = '#f2f1eb';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      const amp = 4 + waveEnergy * 24;
+      for (let x = 0; x <= w; x += 2) {
+        const t = x / w;
+        const env = Math.sin(Math.PI * t);
+        const y =
+          h / 2 +
+          Math.sin(t * Math.PI * 2 * waveFreq + wavePhase) * amp * env +
+          Math.sin(t * Math.PI * 4 * waveFreq - wavePhase * 1.3) * (amp * 0.28) * env;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      wavePhase += 0.11;
+      waveEnergy = Math.max(0.14, waveEnergy * 0.965);
+      requestAnimationFrame(drawWave);
+    }
+    drawWave();
+  }
 
   // ---------- Catalog Grid ----------
   const grid = document.getElementById('modGrid');

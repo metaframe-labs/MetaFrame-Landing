@@ -231,55 +231,62 @@
         </div>
       </div>
 
-      <aside class="unit" id="bbUnit" aria-label="Interactive Black Box preview">
+      <aside class="unit" id="pcUnit" aria-label="Interactive Pocket Chord preview">
         <div class="unit-top">
           <div class="grille" aria-hidden="true">
             <i></i><i></i><i></i><i></i><i></i><i></i>
             <i></i><i></i><i></i><i></i><i></i><i></i>
             <i></i><i></i><i></i><i></i><i></i><i></i>
           </div>
-          <span class="unit-stamp">BLACK BOX // MF-11</span>
+          <span class="unit-stamp">POCKET CHORD // MF-13</span>
         </div>
 
         <div class="oled-bay">
-          <div class="oled-strip">
-            <svg class="reel-svg" viewBox="0 0 64 64" aria-hidden="true">
-              <circle cx="32" cy="32" r="28" fill="#1e1e1e" stroke="#454540" stroke-width="2"/>
-              <path d="M32 32 L42 15 A20 20 0 0 1 51 29 Z" fill="#ff5500"/>
-              <circle cx="32" cy="32" r="22" fill="none" stroke="#d8d7d1" stroke-width="5" stroke-dasharray="10 13"/>
-              <circle cx="32" cy="32" r="9" fill="#d8d7d1"/>
-              <circle cx="32" cy="32" r="4" fill="#141414"/>
-              <circle cx="28" cy="28" r="1.2" fill="#141414"/>
-              <circle cx="36" cy="28" r="1.2" fill="#141414"/>
-              <circle cx="32" cy="37" r="1.2" fill="#141414"/>
-            </svg>
-            <div class="oled-rec">
-              <div class="oled-rec-row">
-                <i class="rec-dot"></i>
-                <span id="bbRec">REC // ACTIVE</span>
-              </div>
-              <div class="oled-sub">Zero internet · local SQLite tape</div>
+          <div class="pc-oled-head">
+            <div class="pc-chord-readout">
+              <i class="rec-dot"></i>
+              <span id="pcChordName">C MAJ</span>
             </div>
-            <div class="oled-stats">
-              <span id="bbPkt">214 PKT</span>
-              <small id="bbMem">144.8 KB</small>
+            <div class="pc-oled-meta">
+              <span id="pcVoiceLbl">VOICE: HARP</span>
+              <small id="pcBpmLbl">12-STR · 44.1kHz</small>
             </div>
           </div>
+          <canvas class="pc-wave" id="pcWave" width="380" height="74" aria-hidden="true"></canvas>
+        </div>
 
-          <div class="oled-feed" id="bbFeed" aria-live="polite"></div>
+        <div class="pc-chords" id="pcChords" role="group" aria-label="Chord keys">
+          <button type="button" class="pc-key active" data-chord="C">C</button>
+          <button type="button" class="pc-key" data-chord="Am">Am</button>
+          <button type="button" class="pc-key" data-chord="F">F</button>
+          <button type="button" class="pc-key" data-chord="G7">G7</button>
+          <button type="button" class="pc-key" data-chord="Dm">Dm</button>
+          <button type="button" class="pc-key" data-chord="Em">Em</button>
+        </div>
+
+        <div class="pc-strum-wrap">
+          <div class="pc-strum-head">
+            <span>STRUMPLATE · 12-STRING</span>
+            <span>DRAG OR TAP</span>
+          </div>
+          <div class="pc-strumplate" id="pcStrum" aria-label="12-string brass strumplate">
+            <i data-s="0"></i><i data-s="1"></i><i data-s="2"></i><i data-s="3"></i>
+            <i data-s="4"></i><i data-s="5"></i><i data-s="6"></i><i data-s="7"></i>
+            <i data-s="8"></i><i data-s="9"></i><i data-s="10"></i><i data-s="11"></i>
+          </div>
         </div>
 
         <div class="unit-deck">
           <div class="unit-keys">
             <span class="key-well">
-              <button type="button" class="key" id="bbPause"><i class="led"></i><span class="lbl">Pause</span></button>
+              <button type="button" class="key" id="pcVoiceBtn"><i class="led"></i><span class="lbl">Harp</span></button>
             </span>
             <span class="key-well">
-              <button type="button" class="key" id="bbCleared"><i class="led"></i><span>Auto-cleared</span></button>
+              <button type="button" class="key" id="pcBassBtn"><i class="led"></i><span>Auto-Bass</span></button>
             </span>
           </div>
           <span class="key-well">
-            <button type="button" class="key solid" id="bbPing"><i class="led"></i><span>Test alert</span></button>
+            <button type="button" class="key solid" id="pcStrumBtn"><i class="led"></i><span>Strum</span></button>
           </span>
         </div>
       </aside>
