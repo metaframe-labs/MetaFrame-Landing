@@ -9,7 +9,7 @@ if(!rack||!deck)return;
 const PRODS=[
   ['Meta Box','Create apps with AI','#27e39a','MetaBox','metabox','Describe an app or mini game, get it built. The flagship of the lab.','https://play.google.com/store/apps/details?id=com.metaframe.metabox','live'],
   ['Neurodivergence','Consciousness','#e8e8e8','Neurodivergence','neurodivergence','Exploring how different minds work and building for them.','https://play.google.com/store/apps/details?id=com.metaframe.neurodivergence','live'],
-  ['Mindhouse','AI study companion','#5b7bff','Mindhouse','mindhouse','A study partner that adapts to how you learn.','https://play.google.com/store/apps/details?id=com.metaframe.mindhouse','live'],
+  ['Mindhouse','AI study companion','#FF5C1A','Mindhouse','mindhouse','A study partner that adapts to how you learn.','https://play.google.com/store/apps/details?id=com.metaframe.mindhouse','live'],
   ['Divergent AI','Think differently','#a84dff','Divergentai','divergentai','An AI that embraces non-linear thinking.','https://play.google.com/store/apps/details?id=com.metaframe.divergentai','live'],
   ['FocusTabs','Stay in flow','#b06bff','FocusTabs','focustabs','Tame your tabs, protect your attention.','https://play.google.com/store/apps/details?id=com.melihcandemir.focustabs','live'],
   ['Mindbook Lite','Lightweight notes','#27e39a','Mindbook-Lite','mindbooklite','Fast, minimal, distraction-free notes.','https://play.google.com/store/apps/details?id=com.melihcandemir.mindbook.free','live'],

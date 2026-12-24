@@ -91,7 +91,7 @@
       cat: 'ai',
       name: 'Mindhouse',
       tag: 'AI study companion',
-      color: '#5b7bff',
+      color: '#FF5C1A',
       icon: 'icons/Mindhouse.png',
       desc: 'Adaptive study partner and tutor tuned to your personal pace and retention rhythm.',
       url: 'https://play.google.com/store/apps/details?id=com.metaframe.mindhouse',
