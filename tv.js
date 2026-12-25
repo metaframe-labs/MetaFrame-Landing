@@ -16,7 +16,7 @@
     'MF-03': 'https://www.youtube.com/watch?v=Rpyaqd-wQNo', // Mindhouse
     'MF-07': 'https://www.youtube.com/watch?v=qqsZsQnJCsw', // Mindbook
     'MF-06': 'https://www.youtube.com/watch?v=8GS1UYy7ni8', // Mindbook Lite
-    'MF-05': 'https://www.youtube.com/watch?v=AkpBaruiyzw', // FocusTabs
+    'MF-05': 'https://www.youtube.com/watch?v=o9VNnQPFcYk', // FocusTabs
     'MF-04': 'https://www.youtube.com/watch?v=riP2Pdgaqxk', // Divergent AI
     'MF-02': 'https://www.youtube.com/watch?v=SFg5xbNXMcE', // Neurodivergence
   };
