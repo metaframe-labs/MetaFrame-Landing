@@ -359,7 +359,6 @@
       this.master.gain.linearRampToValueAtTime(next ? 0.55 : 0, c.currentTime + (next ? 0.5 : 0.22));
       if (next) {
         this.click('up');
-        this.startSeq();
       } else {
         this.stopSeq();
       }
