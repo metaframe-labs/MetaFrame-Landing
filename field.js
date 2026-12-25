@@ -127,7 +127,7 @@
       cat: 'ai',
       name: 'FocusTabs',
       tag: 'Attention & timer tool',
-      color: '#b06bff',
+      color: '#FF5C1A',
       icon: 'icons/FocusTabs.png',
       desc: 'Tame browser clutter, run deep-focus intervals, and keep active sessions calm.',
       url: 'https://play.google.com/store/apps/details?id=com.melihcandemir.focustabs',
