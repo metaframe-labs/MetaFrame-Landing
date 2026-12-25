@@ -164,6 +164,9 @@
   <link rel="icon" type="image/png" sizes="512x512" href="icons/MetaFrame.png">
   <link rel="apple-touch-icon" href="icons/MetaFrame.png">
   <link rel="stylesheet" href="field.css">
+  <script>
+    (function(){try{var t=localStorage.getItem('mf_theme');if(t==='night'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.dataset.theme='night';}}catch(e){}})();
+  </script>
 </head>
 <body>
   <header class="topbar">
@@ -184,8 +187,10 @@
             <i class="led"></i><span class="lbl">Sound: Off</span>
           </button>
         </span>
-        <span class="key-well nav-dark">
-          <a class="key" href="dark.html"><i class="led"></i><span>Dark Lab</span></a>
+        <span class="key-well">
+          <button type="button" class="key" id="themeBtn" aria-label="Toggle Night / Putty chassis">
+            <i class="led"></i><span class="lbl">Night</span>
+          </button>
         </span>
       </nav>
     </div>

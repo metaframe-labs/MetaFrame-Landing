@@ -412,6 +412,28 @@
     if (k && k.id !== 'soundBtn' && snd.on) snd.click('down');
   });
 
+  // ---------- Putty / Night Hardware Chassis Toggle ----------
+  const themeBtn = document.getElementById('themeBtn');
+  function syncThemeBtn() {
+    if (!themeBtn) return;
+    const isNight = document.documentElement.dataset.theme === 'night';
+    themeBtn.classList.toggle('latched', isNight);
+    const lbl = themeBtn.querySelector('.lbl');
+    if (lbl) lbl.textContent = isNight ? 'Night' : 'Putty';
+  }
+  themeBtn?.addEventListener('click', () => {
+    const isNight = document.documentElement.dataset.theme === 'night';
+    if (isNight) {
+      delete document.documentElement.dataset.theme;
+      try { localStorage.setItem('mf_theme', 'putty'); } catch {}
+    } else {
+      document.documentElement.dataset.theme = 'night';
+      try { localStorage.setItem('mf_theme', 'night'); } catch {}
+    }
+    syncThemeBtn();
+  });
+  syncThemeBtn();
+
   // ---------- Featured Interactive Pocket Chord (MF-13) Hardware Unit ----------
   const pcUnit = document.getElementById('pcUnit');
   const pcChordName = document.getElementById('pcChordName');
