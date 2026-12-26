@@ -1600,21 +1600,34 @@ html.stage-open body {
 /* ---------- Responsive ---------- */
 @media (max-width: 960px) {
   .hero {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     padding: 12px 0 36px;
   }
+  .hero > *,
+  .unit {
+    min-width: 0;
+    max-width: 100%;
+  }
   .tv-unit {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .specs {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 760px) {
+  .topbar-inner {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .nav-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
   .nav-dark {
     display: none;
   }
@@ -1632,12 +1645,35 @@ html.stage-open body {
     gap: 7px;
   }
   .nav-actions {
-    gap: 6px;
+    gap: 5px;
+    width: 100%;
+    justify-content: flex-start;
   }
   .nav-actions .key {
-    padding: 7px 9px;
+    padding: 6px 8px;
     font-size: 10px;
     gap: 5px;
+  }
+  .unit {
+    padding: 14px;
+    border-radius: 18px;
+  }
+  .pc-oled-head {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .pc-chord-readout {
+    font-size: 15px;
+  }
+  .pc-chords {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .pc-strumplate {
+    gap: 3px;
+    padding: 5px;
+  }
+  .pc-strumplate i {
+    height: 38px;
   }
   .tv-unit {
     padding: 12px;
