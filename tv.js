@@ -231,6 +231,8 @@
   function syncYouTubeAudio() {
     postYT('setVolume', [volume]);
     postYT(muted || volume === 0 ? 'mute' : 'unMute');
+    postYT('unloadModule', ['captions']);
+    postYT('unloadModule', ['cc']);
   }
 
   iframe?.addEventListener('load', () => {
@@ -252,7 +254,7 @@
     embedWrap.hidden = false;
     if (loadedYtId !== ytId) {
       loadedYtId = ytId;
-      const nextSrc = `https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&controls=0&fs=0&iv_load_policy=3&disablekb=1&rel=0&modestbranding=1&playsinline=1&enablejsapi=1&mute=${muted || volume === 0 ? 1 : 0}`;
+      const nextSrc = `https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&controls=0&fs=0&cc_load_policy=0&iv_load_policy=3&disablekb=1&rel=0&modestbranding=1&playsinline=1&enablejsapi=1&mute=${muted || volume === 0 ? 1 : 0}`;
       iframe.setAttribute('src', nextSrc);
     } else {
       syncYouTubeAudio();
