@@ -43,7 +43,7 @@
       cat: 'tools',
       name: 'UPS Control',
       tag: 'Power monitor & telemetry',
-      color: '#00E5FF',
+      color: '#D64000',
       icon: 'icons/UPSControl.png',
       desc: 'Real-time UPS battery, AC voltage and load monitor with outage alerts, event timeline, and multi-provider BYOK diagnostics.',
       url: 'https://play.google.com/store/apps/details?id=com.metaframe.upscore',
