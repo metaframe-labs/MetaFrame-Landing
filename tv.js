@@ -9,7 +9,7 @@
     'MF-13': 'https://www.youtube.com/watch?v=6VQdFjdvgeo', // Pocket Chord
     'MF-12': 'https://www.youtube.com/watch?v=KhG35iD0QTs', // Pocket Synthesizer
     'MF-11': 'https://www.youtube.com/watch?v=qPY4rtgYUDM', // Black Box
-    'MF-10': 'https://www.youtube.com/watch?v=pODV-nwzfcM', // UPS Control
+    'MF-10': 'https://www.youtube.com/watch?v=B5VCT99iP54', // UPS Control
     'MF-08': 'https://www.youtube.com/watch?v=IPnfUwFYKro', // RetroDeck OS
     'MF-09': 'https://www.youtube.com/watch?v=GYdEH8PJbAo', // CyberDeck OS
     'MF-01': 'https://www.youtube.com/watch?v=QHsdbte_4hE', // Meta Box
